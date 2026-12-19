@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAT 1 — 120 Questions</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .hidden { display: none !important; }
+    header {
+      background: #0f172a;
+      color: #fff;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-bar {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-bar:hover { background: #334155; }
+    .btn-bar-accent { color: #5eead4; }
+    .timer-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; color: #34d399; }
+    .timer-warn { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 700; color: #fb7185; }
+    .link-btn { background: none; border: none; color: #cbd5e1; text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 22px;
+    }
+    /* Launch Screen */
+    .launch-wrap {
+      max-width: 720px;
+      width: 100%;
+      margin: 36px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0 20px 0;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: #0f172a; }
+    .stat-lbl { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) {
+      .mode-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .mode-card {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mode-card.active {
+      border: 2px solid #0d9488;
+      background: #f0fdfa;
+    }
+    .mode-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .mode-desc { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #0d9488;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #0f766e; }
+    .bank-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-sec {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sec:hover { background: #f1f5f9; }
+    /* Exam Grid */
+    .main-grid {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .main-grid { grid-template-columns: 2fr 1fr; align-items: start; }
+    }
+    .nav-sticky { position: sticky; top: 68px; }
+    .q-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .q-badge { background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; }
+    .flag-btn { border: 1px solid #e2e8f0; background: #fff; color: #475569; font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+    .flag-btn.flagged { border-color: #f59e0b; background: #fffbeb; color: #92400e; font-weight: 600; }
+    .q-stem { font-size: 17px; font-weight: 600; line-height: 1.45; margin: 0 0 18px 0; color: #0f172a; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-card {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .opt-card:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .opt-card.selected { border: 2px solid #0d9488; background: #f0fdfa; }
+    .opt-letter {
+      width: 28px; height: 28px; border-radius: 7px; background: #f1f5f9; color: #334155;
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .opt-card.selected .opt-letter { background: #0d9488; color: #fff; }
+    .q-footer { margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .btn-prev { padding: 9px 16px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #334155; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .btn-next { padding: 9px 18px; border-radius: 8px; border: none; background: #0f172a; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-prev:disabled, .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .nav-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+    .nav-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-height: 310px; overflow-y: auto; padding-right: 4px; }
+    .nav-btn { height: 32px; border-radius: 6px; font-size: 12px; font-weight: 600; border: 1px solid #e2e8f0; background: #f1f5f9; color: #334155; cursor: pointer; }
+    .nav-btn.ans { background: #0d9488; color: #fff; border-color: #0d9488; }
+    .nav-btn.flg { background: #fbbf24; color: #0f172a; border-color: #fbbf24; }
+    .nav-btn.cur { outline: 2px solid #2563eb; outline-offset: 1px; }
+    .legend { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: #475569; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .submit-below { width: 100%; margin-top: 16px; padding: 12px; border-radius: 10px; border: none; background: #0d9488; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .submit-below:hover { background: #0f766e; }
+    .shortcuts { margin-top: 12px; font-size: 11px; color: #64748b; line-height: 1.5; }
+    /* Calculator */
+    .calc-box { position: fixed; bottom: 20px; left: 20px; z-index: 45; width: 240px; background: #0f172a; color: #fff; border-radius: 12px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.25); padding: 12px; }
+    .calc-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 8px; }
+    .calc-screen { width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; text-align: right; font-family: ui-monospace, monospace; font-size: 18px; margin-bottom: 8px; }
+    .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .calc-key { padding: 9px 0; border-radius: 7px; border: none; background: #1e293b; color: #f8fafc; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .calc-key:hover { background: #334155; }
+    .calc-key.op { background: #0d9488; }
+    .calc-key.eq { background: #2563eb; grid-column: span 2; }
+    /* Webcam + Audio */
+    .cam-box { position: fixed; bottom: 20px; right: 20px; z-index: 40; width: 196px; background: #0f172a; border: 2px solid #334155; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .cam-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; font-size: 11px; color: #e2e8f0; background: #1e293b; }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block; margin-right: 4px; }
+    video { width: 100%; height: 120px; object-fit: cover; display: block; background: #000; }
+    .mic-row { padding: 6px 8px; background: #0f172a; border-top: 1px solid #1e293b; display: flex; align-items: center; gap: 6px; font-size: 10px; color: #94a3b8; }
+    .mic-track { flex: 1; height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .mic-fill { height: 100%; width: 0%; background: #34d399; transition: width 80ms linear; }
+    /* Results */
+    .results-wrap { max-width: 1100px; width: 100%; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
+    .dom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .dom-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 12px; }
+    .bar-bg { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .filter-btn { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; }
+    .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .rev-opt { padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #f1f5f9; background: #f8fafc; display: flex; gap: 8px; margin-bottom: 6px; }
+    .rev-opt.correct { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; font-weight: 500; }
+    .rev-opt.wrong { background: #fff1f2; border-color: #fda4af; color: #881337; }
+    .trap-box { margin-top: 10px; padding: 12px; border-radius: 8px; background: #0f172a; color: #f1f5f9; font-size: 13px; line-height: 1.5; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: #fff; border-radius: 12px; max-width: 420px; width: 100%; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; border: 1px solid #334155; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <!-- Minimal Proctor Top Bar (No Exam Title) -->
+  <header>
+    <div class="topbar">
+      <div class="bar-group">
+        <div id="timerBox" class="pill hidden">
+          <span style="color:#94a3b8;">Time:</span>
+          <span id="timerDisplay" class="timer-mono">120:00</span>
+          <button id="toggleTimerBtn" type="button" class="link-btn">Pause</button>
+        </div>
+        <div id="answeredPill" class="pill hidden">
+          <span style="color:#94a3b8;">Answered:</span>
+          <strong id="answeredCount">0/120</strong>
+        </div>
+        <div id="proctorBadge" class="pill hidden" title="Tab switches recorded during active exam">
+          <span style="width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+          <span style="color:#cbd5e1;">Proctor: <strong id="proctorWarnings">0</strong></span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <button id="calcToggleBtn" type="button" class="btn-bar">Calculator</button>
+        <button id="camToggleBtn" type="button" class="btn-bar">Webcam &amp; Audio</button>
+        <button id="fullscreenBtn" type="button" class="btn-bar">Fullscreen</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Locked CAT 1 Launch Screen -->
+  <section id="launchView" class="launch-wrap">
+    <div class="card">
+      <div class="nav-label">CAT 1 • Locked Examination</div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div id="bankSizeStat" class="stat-num">120</div>
+          <div class="stat-lbl">Questions</div>
+        </div>
+        <div class="stat-box">
+          <div id="domainCountStat" class="stat-num">0</div>
+          <div class="stat-lbl">Domains</div>
+        </div>
+        <div class="stat-box">
+          <div id="missedCountStat" class="stat-num" style="color:#0f766e;">120</div>
+          <div class="stat-lbl">Minutes</div>
+        </div>
+      </div>
+
+      <label class="toggle-row" style="gap:12px;">
+        <span style="white-space:nowrap;font-weight:700;">Full Name</span>
+        <input id="candidateNameInput" type="text" placeholder="Enter your full name" maxlength="80" style="flex:1;max-width:300px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;color:#0f172a;background:#ffffff;" />
+      </label>
+
+      <label class="toggle-row" style="cursor:pointer;">
+        <span>Shuffle A–D option order on every question</span>
+        <input id="shuffleOptsCheck" type="checkbox" checked style="width:18px;height:18px;accent-color:#0d9488;" />
+      </label>
+
+      <button id="startExamBtn" type="button" class="btn-primary">Start CAT 1</button>
+    </div>
+  </section>
+
+  <!-- Main Exam Workspace: Question on Left, Navigation Pad + Submit Below on Right -->
+  <main id="examView" class="hidden main-grid">
+    <section>
+      <div class="card">
+        <div class="q-header">
+          <span id="qNumberBadge" class="q-badge">Question 1 of 120</span>
+          <button id="flagBtn" type="button" class="flag-btn">⚑ <span id="flagText">Flag for Review</span></button>
+        </div>
+
+        <p id="qStem" class="q-stem"></p>
+        <div id="optionsContainer" class="options-list"></div>
+
+        <div class="q-footer">
+          <button id="prevBtn" type="button" class="btn-prev">← Previous</button>
+          <button id="clearBtn" type="button" class="link-btn" style="color:#64748b;">Clear selection</button>
+          <button id="nextBtn" type="button" class="btn-next">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card nav-sticky">
+        <div class="nav-title-row">
+          <span id="navTitleLabel" class="nav-label">Question Navigator</span>
+          <span id="flaggedSummary" style="font-size:12px;font-weight:600;color:#d97706;">0 flagged</span>
+        </div>
+        <div id="navGrid" class="nav-grid"></div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:#f1f5f9;border:1px solid #cbd5e1;"></span> Unanswered</div>
+          <div class="legend-item"><span class="swatch" style="background:#0d9488;"></span> Answered</div>
+          <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span> Flagged</div>
+          <div class="legend-item"><span class="swatch" style="background:#fff;border:2px solid #2563eb;"></span> Current</div>
+        </div>
+
+        <button id="submitExamBtn" type="button" class="submit-below">Submit Exam</button>
+
+        <div class="shortcuts">
+          Keys: <strong>A–D</strong> select • <strong>← / →</strong> move • <strong>F</strong> flag
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Results & Precision Ledger -->
+  <section id="resultsView" class="hidden results-wrap">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+        <div>
+          <div class="nav-label">Assessment Score</div>
+          <div style="display:flex;align-items:baseline;gap:12px;margin-top:4px;">
+            <span id="scoreFraction" style="font-size:32px;font-weight:800;">0/120</span>
+            <span id="scorePercent" style="font-size:20px;font-weight:700;color:#0d9488;">0%</span>
+            <span id="gradeBadge" style="padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;"></span>
+          </div>
+          <p id="scoreSubtext" style="font-size:13px;color:#475569;margin:6px 0 0 0;"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="newPaperBtn" type="button" class="btn-next" style="background:#0d9488;">New Random Paper</button>
+          <button id="backToMenuBtn" type="button" class="btn-prev">Bank Menu</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid #f1f5f9;">
+        <div class="nav-label">Domain Accuracy</div>
+        <div id="domainBreakdown" class="dom-grid"></div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <h2 style="margin:0;font-size:16px;">Precision Ledger &amp; Trap Dissection</h2>
+      <div style="display:flex;gap:8px;">
+        <button data-filter="all" class="filter-btn active">All</button>
+        <button data-filter="missed" class="filter-btn">Missed Only</button>
+        <button data-filter="flagged" class="filter-btn">Flagged</button>
+      </div>
+    </div>
+
+    <div id="reviewList" style="display:flex;flex-direction:column;gap:14px;"></div>
+  </section>
+
+  <!-- Floating On-Screen Calculator -->
+  <div id="calcBox" class="hidden calc-box">
+    <div class="calc-head">
+      <span>Calculator</span>
+      <button id="calcCloseBtn" type="button" class="link-btn">✕</button>
+    </div>
+    <input id="calcScreen" class="calc-screen" type="text" value="0" readonly />
+    <div class="calc-keys">
+      <button type="button" class="calc-key" data-val="C">C</button>
+      <button type="button" class="calc-key" data-val="DEL">⌫</button>
+      <button type="button" class="calc-key op" data-val="/">÷</button>
+      <button type="button" class="calc-key op" data-val="*">×</button>
+      <button type="button" class="calc-key" data-val="7">7</button>
+      <button type="button" class="calc-key" data-val="8">8</button>
+      <button type="button" class="calc-key" data-val="9">9</button>
+      <button type="button" class="calc-key op" data-val="-">−</button>
+      <button type="button" class="calc-key" data-val="4">4</button>
+      <button type="button" class="calc-key" data-val="5">5</button>
+      <button type="button" class="calc-key" data-val="6">6</button>
+      <button type="button" class="calc-key op" data-val="+">+</button>
+      <button type="button" class="calc-key" data-val="1">1</button>
+      <button type="button" class="calc-key" data-val="2">2</button>
+      <button type="button" class="calc-key" data-val="3">3</button>
+      <button type="button" class="calc-key" data-val=".">.</button>
+      <button type="button" class="calc-key" data-val="0" style="grid-column:span 2;">0</button>
+      <button type="button" class="calc-key eq" data-val="=">=</button>
+    </div>
+  </div>
+
+  <!-- Corner Webcam + Audio Capture Box -->
+  <div id="camBox" class="hidden cam-box">
+    <div class="cam-bar">
+      <span><span class="rec-dot"></span>Cam &amp; Mic Active</span>
+      <button id="camCloseBtn" type="button" class="link-btn">✕</button>
+    </div>
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="mic-row">
+      <span>MIC</span>
+      <div class="mic-track"><div id="micFill" class="mic-fill"></div></div>
+      <span id="micStatus">ON</span>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden toast"></div>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="submitModal" class="hidden modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0;font-size:18px;">Submit Examination?</h3>
+      <p id="modalSummary" style="font-size:14px;color:#475569;margin:10px 0 0 0;line-height:1.5;"></p>
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px;">
+        <button id="cancelSubmitBtn" type="button" class="btn-prev">Continue Exam</button>
+        <button id="confirmSubmitBtn" type="button" class="btn-next" style="background:#0d9488;">Grade Paper</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BUILTIN_BANK = [{"id":1,"domain":"Leadership & Management","stem":"In the Johari Window communication model, which quadrant holds habits that colleagues clearly notice in a nurse yet the nurse personally overlooks?","options":["Open arena pane known freely by self and peers","Hidden facade pane kept private intentionally from coworkers","Unknown pane undiscovered equally by self and others","Blind spot pane reduced through honest constructive feedback"],"answer":3,"rationale":"Johari Window: Open (known to self & others), Blind spot (unknown to self, known to others—shrunk via feedback), Hidden/Facade (known to self, unknown to others—shrunk via disclosure), Unknown (hidden from both)."},{"id":2,"domain":"Research & Biostatistics","stem":"What is the primary mandate of an Institutional Ethics Review Committee evaluating a proposed nursing research protocol?","options":["Maximize hospital pharmacy revenue from experimental drug trials","Safeguard human participants' rights, dignity, safety, and welfare","Edit grammar commas solely for academic journal formatting","Guarantee authors win top national science cash prizes"],"answer":1,"rationale":"ERCs/IRBs independently review risk-benefit balance, informed consent, privacy, and fair selection to protect research participants before data collection begins."},{"id":3,"domain":"HIS, Registers & Cold Chain","stem":"Which data quality dimension is violated when a health centre submits its August KHIS report on the 28th of September instead of by the 5th?","options":["Confidentiality","Validity","Timeliness","Precision"],"answer":2,"rationale":"Four core DQA dimensions: Completeness, Timeliness (submitted on schedule), Accuracy/Validity, and Consistency."},{"id":4,"domain":"Curriculum & Education","stem":"Which of the following statements regarding Tyler’s, Kerr’s, and Wheeler’s models is correct?","options":["John Kerr’s model proposes four interrelated elements (objectives, knowledge, evaluation, learning experiences) that interact continuously.","Ralph Tyler’s model identifies only one source of educational objectives: the subject specialist.","D.K. Wheeler’s model was criticized for being rigidly linear without any feedback loop.","Hilda Taba’s model places society and philosophy as screens before diagnosing learner needs."],"answer":0,"rationale":"Kerr (1968) = 4 simultaneously interacting elements. Tyler = 3 sources (learner, society, specialist) + 2 screens (philosophy, psychology); Wheeler = cyclic; Taba = diagnoses learner needs first."},{"id":5,"domain":"Emerging Trends & Global Health","stem":"What is meant by the 'double burden of disease' increasingly challenging rapidly urbanizing low- and middle-income countries like Kenya?","options":["Two identical viral colds hitting one child during winter","Persistent infectious diseases coexisting alongside surging non-communicable conditions","Simultaneous arrival of twins inside rural maternity delivery rooms","Paying double hospital fees for one single outpatient visit"],"answer":1,"rationale":"Epidemiologic transition creates a double burden: lingering communicable diseases, maternal/child mortality, and undernutrition alongside rapidly rising NCDs (hypertension, diabetes, cancers, obesity, mental illness)."},{"id":6,"domain":"Curriculum & Education","stem":"Why do psychometricians advise AGAINST routinely using 'All of the above' or 'None of the above' as MCQ options?","options":["They make exams completely impossible to print","They guarantee a 0% guessing rate","They improve Bloom’s synthesis level automatically","They provide test-wise guessing cues (knowing two options are true reveals 'All') and weaken distractor diagnostic value"],"answer":3,"rationale":"'All/None of the above' distort item difficulty and reward test-taking tricks rather than true clinical knowledge."},{"id":7,"domain":"Risk Comms & Infodemic Mgmt","stem":"A husband refuses vasectomy believing it works identically to castration and destroys male erections and masculinity. Which factual clarification directly resolves the myth?","options":["Vasectomy turns male voice higher within six short weeks","Vasectomy blocks sperm ducts only without altering testosterone or erections","Vasectomy removes both testes permanently under deep general anesthesia","Vasectomy eliminates all seminal fluid ejaculation volume permanently forever"],"answer":1,"rationale":"Vasectomy occludes only the vas deferens; testes stay intact, testosterone production, libido, erections, and fluid ejaculate remain virtually unchanged (only sperm are absent)."},{"id":8,"domain":"Kenya Health Policies & Law","stem":"When a competent adult voluntarily admitted to a psychiatric unit requests immediate discharge against medical advice, what governs the nurse's legal duty?","options":["Follow lawful discharge procedures unless emergency risk criteria apply","Administer forceful sedation solely to stop verbal complaints","Detain him for twelve months automatically without assessment","Lock the ward door permanently until family pays fees"],"answer":0,"rationale":"Voluntary patients retain the right to leave; detaining them unlawfully risks false imprisonment. If imminent serious danger exists, transition formally to emergency/involuntary procedures under the Act."},{"id":9,"domain":"Community Diagnosis & HBC","stem":"Why do clinicians use the 'SPIKES' protocol when breaking serious terminal-illness news to patients and families?","options":["Deliver blunt statistics rapidly inside noisy crowded hallway queues","Complete medical discharge paperwork before patient asks questions","Conceal serious diagnosis permanently behind vague cheerful jokes","Structure empathetic clear disclosure supporting emotional processing safely"],"answer":3,"rationale":"SPIKES: Setting, Perception (what patient already knows), Invitation (how much they want to know), Knowledge (clear chunked facts), Emotions (empathy), Strategy & Summary."},{"id":10,"domain":"Leadership & Management","stem":"Which statement accurately describes Herzberg’s Two-Factor Theory in nursing retention?","options":["Increasing basic salary and improving hospital lighting serve as intrinsic motivators that guarantee long-term engagement.","Recognition, achievement, and professional growth act as hygiene factors that merely prevent dissatisfaction.","Organizational policies and interpersonal supervision are motivators that directly inspire clinical excellence.","Salary and working conditions are hygiene factors whose adequacy prevents dissatisfaction without creating motivation."],"answer":3,"rationale":"Herzberg: Hygiene factors (salary, policy, supervision, working conditions) prevent dissatisfaction; Motivators (achievement, recognition, growth, responsibility) create satisfaction."},{"id":11,"domain":"Mental Health Clinical","stem":"Which statement correctly differentiates Neuroleptic Malignant Syndrome (NMS) from Serotonin Syndrome?","options":["NMS = flaccid paralysis + clonus; Serotonin syndrome = bradycardia + low CK.","First-line treatment for both conditions is intravenous flumazenil.","NMS = lead-pipe rigidity + high CK (treat: dantrolene/bromocriptine); Serotonin syndrome = hyperreflexia + clonus (treat: cyproheptadine).","Both conditions are caused by lithium deficiency."],"answer":2,"rationale":"NMS (D2 blockade) = lead-pipe + hyperthermia + high CK; Serotonin syndrome (SSRI) = clonus + hyperreflexia."},{"id":12,"domain":"Communicable Diseases","stem":"Which prophylactic antibiotic is commonly given to close household contacts of confirmed meningococcal meningitis to eradicate nasopharyngeal carriage quickly?","options":["Six-month daily oral chloroquine tablet prophylaxis regimen","Single-dose oral albendazole chewable deworming tablet","Two-week topical hydrocortisone cream applied to nostrils","Single-dose ciprofloxacin or short rifampicin chemoprophylaxis regimen promptly"],"answer":3,"rationale":"Close contacts of invasive meningococcal disease (Neisseria meningitidis) receive prompt chemoprophylaxis (single-dose ciprofloxacin, ceftriaxone, or 2-day rifampicin) alongside droplet precautions for the index case."},{"id":13,"domain":"Learning Theories & Development","stem":"A toddler frightened by one nurse's white lab coat begins crying around white chef jackets and white bath towels too. Which Pavlovian concept explains this?","options":["Stimulus discrimination responding strictly to one specific coat","Extinction fading fear permanently after repeated calm visits","Spontaneous recovery reviving old fear after long holiday","Stimulus generalization transferring fear toward similar neutral cues"],"answer":3,"rationale":"Generalization = responding similarly to stimuli resembling the CS. Discrimination = learning to tell the CS apart from similar non-threatening stimuli."},{"id":14,"domain":"Research & Biostatistics","stem":"Which epidemiological observational design is most efficient for investigating a rare disease with a very long latency period between exposure and diagnosis?","options":["Ecological census averaging county income against total births","Single-day cross-sectional snapshot counting only present cases","Case-control study requiring smaller sample size and shorter time","Prospective cohort study waiting thirty years for cases"],"answer":2,"rationale":"Case-control designs sample existing cases directly, saving decades and huge cohorts when studying rare conditions or long-latency cancers."},{"id":15,"domain":"Environmental Health","stem":"Which core principle of WHO’s 'Five Keys to Safer Food' protects cooked meals from raw poultry juices?","options":["Store all food together at 30°C","Wash raw chicken in chlorinated bleach only","Serve leftovers lukewarm after 12 hours","Separate raw and cooked foods"],"answer":3,"rationale":"WHO 5 Keys: (1) Keep clean, (2) Separate raw & cooked, (3) Cook thoroughly, (4) Keep food at safe temps (<5°C/>60°C), (5) Use safe water & raw materials."},{"id":16,"domain":"Environmental Health","stem":"According to the WHO/UNICEF Joint Monitoring Programme sanitation ladder, what distinguishes a 'safely managed' sanitation service from a 'basic' sanitation service?","options":["Excreta are safely treated off-site or disposed in situ","The toilet structure uses expensive imported ceramic floor tiles","Handwashing water is kept twenty meters behind the building","At least five neighboring households share one pit latrine"],"answer":0,"rationale":"Basic = improved facility not shared with other households. Safely managed = basic facility where excreta are ALSO safely disposed of in situ or removed and treated off-site."},{"id":17,"domain":"HIS, Registers & Cold Chain","stem":"Which pair correctly matches MOH 405 and MOH 406?","options":["MOH 405 = Antenatal Care (ANC) Register; MOH 406 = Postnatal Care (PNC) Register","MOH 405 = TB Register; MOH 406 = Dental Register","MOH 405 = Pharmacy Ledger; MOH 406 = Ambulance Log","MOH 405 = Immunization Tally; MOH 406 = Death Certificate"],"answer":0,"rationale":"Maternal registers: MOH 405 = ANC, MOH 333 = Maternity/Delivery, MOH 406 = PNC."},{"id":18,"domain":"SHA & Financing","stem":"Which health-facility tier does Kenya's Emergency, Chronic and Critical Illness Fund specifically protect households from facing catastrophic debt?","options":["Exhausted benefit limits during emergencies and chronic conditions","Annual overseas leisure vacations taken by corporate executives","Private non-medical gym memberships inside urban shopping malls","Routine cosmetic dental whitening requested by healthy adults"],"answer":0,"rationale":"ECCIF is tax-funded to cover emergency, chronic, and critical illnesses (e.g., cancer, dialysis, ICU) once a household's SHIF benefit limits are exhausted."},{"id":19,"domain":"Occupational Health","stem":"A textile worker reports severe chest tightness every Monday morning that improves by Thursday. Which occupational exposure is responsible?","options":["Lead oxide fumes","Crystalline silica (silicosis)","Raw cotton dust (byssinosis)","Mouldy sugarcane bagasse"],"answer":2,"rationale":"Byssinosis ('Monday morning fever') = raw cotton/flax/hemp dust."},{"id":20,"domain":"Curriculum & Education","stem":"Which pairing does NOT match a foundational nursing theorist with her signature core concept?","options":["Patricia Benner matched with novice to expert growth","Hildegard Peplau matched with fourteen basic daily needs","Dorothea Orem matched with self-care deficit nursing systems","Florence Nightingale matched with healing environmental sanitation factors"],"answer":1,"rationale":"14 basic needs = Virginia HENDERSON (not Peplau). Peplau = Interpersonal Relations Theory (orientation, working, resolution)."},{"id":21,"domain":"Communicable & KEPI","stem":"Which essential prerequisite must ALWAYS be completed before initiating TB Preventive Therapy in a household child contact or HIV-positive adult?","options":["Excluding active tuberculosis disease through symptom screening","Administering six months of injectable streptomycin first","Waiting until the chest radiograph shows cavitary lesions","Completing three negative monthly urine dipstick tests"],"answer":0,"rationale":"Always rule out active TB before starting TPT/IPT; giving monotherapy to an active TB case rapidly induces drug resistance."},{"id":22,"domain":"Community Health & PHC","stem":"Which of the following statements regarding breakthrough pain and palliative care is true?","options":["Breakthrough pain on regular morphine is managed with an immediate-release rescue dose of about 10–15% of the 24-hour dose.","WHO palliative care principles recommend giving morphine only when pain reaches 9/10 on a numeric scale.","Transdermal fentanyl patches provide immediate analgesia within 5 minutes for acute breakthrough pain.","Step 1 of the WHO Analgesic Ladder combines tramadol with oral morphine."],"answer":0,"rationale":"Breakthrough rescue = 10–15% (or 1/6th) of total 24-hr morphine dose. Morphine is given 'by the clock'. Step 1 = non-opioid; Step 2 = + weak opioid; Step 3 = + strong opioid."},{"id":23,"domain":"Environmental Health","stem":"Which practical household intervention most effectively lowers indoor air pollution deaths linked to open three-stone biomass cooking in rural Kenya?","options":["Boiling salty water beside open charcoal fire pits","Closing every kitchen window tightly to retain warm smoke","Cooking exclusively late at night with doors bolted","Switching to clean fuels or improved vented cookstoves"],"answer":3,"rationale":"Clean fuels (LPG, biogas, electricity) and improved cookstoves with chimneys/flues plus cross-ventilation dramatically reduce indoor smoke exposure, protecting women and young children."},{"id":24,"domain":"Helminths & Communicable","stem":"A patient presents with new-onset focal seizures in Western Kenya and CT shows multiple calcified cerebral cysts. Which infective stage was ingested?","options":["Eggs of Taenia solium via faeco-oral contamination","Filariform larvae of Strongyloides stercoralis","Cysticerci of Taenia saginata in undercooked beef","Cysticerci of Taenia solium in undercooked pork"],"answer":0,"rationale":"Neurocysticercosis = ingesting T. solium EGGS (faeco-oral). Eating pork cysts causes intestinal taeniasis only."},{"id":25,"domain":"Leadership & Management","stem":"In the Johari Window, which pane shrinks specifically when a nurse courageously shares personal worries and values with trusted teammates?","options":["Unknown pane shrinking automatically during silent solo reading","Open arena pane shrinking whenever communication turns transparent","Blind spot pane shrinking strictly through peer feedback","Hidden facade pane shrinking through open honest self-disclosure"],"answer":3,"rationale":"Self-disclosure shrinks the HIDDEN (facade) pane and expands the Open pane. Receiving feedback from others shrinks the BLIND SPOT pane."},{"id":26,"domain":"Curriculum & Education","stem":"In Lev Vygotsky’s constructivist learning theory, what is the 'Zone of Proximal Development' (ZPD)?","options":["Tasks a student can never perform even with expert coaching","The gap between what a learner can do independently and what they can achieve with guided support (scaffolding)","The physical distance between the lecture hall and the ward","The passing mark set at 50% on final exams"],"answer":1,"rationale":"ZPD defines optimal learning: challenging tasks achievable with temporary scaffolding from a teacher or skilled peer."},{"id":27,"domain":"Curriculum & Education","stem":"During bedside teaching, a preceptor asks a student to explain aloud why she chose oral rehydration over intravenous fluids before offering feedback. Which Cognitive Apprenticeship method is this?","options":["Modeling of expert clinical thinking by instructor","Articulation prompting learners to verbalize their reasoning","Scaffolding that removes all decision-making prompts immediately","Exploration setting independent research topics after graduation"],"answer":1,"rationale":"Articulation requires learners to put their clinical knowledge, reasoning, and decision steps into words so the supervisor can check thinking and correct misconceptions."},{"id":28,"domain":"GBV & Protection","stem":"Which clinical priority guides immediate nursing care for a survivor of acute sexual assault arriving within seventy-two hours at a Kenyan health facility?","options":["Insist survivor bathe thoroughly before any medical exam begins","Discuss graphic assault details publicly inside crowded triage bay","Stabilize injuries, preserve evidence, offer PEP and emergency contraception","Refuse treatment until formal court conviction document is issued"],"answer":2,"rationale":"Within 72 hours: ensure safety/medical stabilization, private trauma-informed exam with consent, preserve forensic evidence (before bathing/changing), give HIV PEP (≤72 hrs), emergency contraception (≤120 hrs), STI prophylaxis, tetanus/Hep B review, psychosocial support, and PRC form documentation."},{"id":29,"domain":"Leadership & Management","stem":"What is the primary purpose of maintaining buffer (safety) stock in a health facility store?","options":["To intentionally let medicines expire before issuing","To prevent stockouts caused by unexpected demand surges or delayed supplier deliveries during lead time","To replace proper monthly consumption records","To eliminate the need for reorder levels"],"answer":1,"rationale":"Buffer/safety stock cushions facilities against consumption spikes and supply-chain lead-time delays, preventing stockouts of essential commodities."},{"id":30,"domain":"Curriculum & Education","stem":"Which term describes the total planned AND unplanned learning experiences provided under the guidance of a nursing institution, whereas 'syllabus' refers only to a list of course topics?","options":["Lesson note","Roster","Curriculum","Attendance register"],"answer":2,"rationale":"Curriculum is broad (courses, clinicals, culture, outcomes); syllabus is the narrower content outline of an individual subject."},{"id":31,"domain":"Kenya Health Policies","stem":"Which situation represents a legally recognized EXCEPTION allowing a nurse to breach patient confidentiality without the patient’s consent?","options":["Answering a curious neighbour’s phone call","Posting an anonymized ward selfie showing a recognizable patient’s face","Reporting a statutory notifiable disease (e.g., cholera), suspected child abuse, or an imminent serious threat to an identifiable person","Sharing a celebrity’s diagnosis inside a private staff WhatsApp group"],"answer":2,"rationale":"Confidentiality may be breached only when legally mandated/ethically necessary: notifiable diseases, court orders, child protection, or imminent serious harm."},{"id":32,"domain":"Environmental Health","stem":"Under Kenya's Public Health Act Cap 242 regarding notifiable infectious diseases, who bears a statutory duty to report a suspected case promptly to the health authority?","options":["Strictly private laboratory directors inside Nairobi County","Medical practitioners, heads of households, and institutional caretakers","Only national cabinet secretaries sitting inside parliament","Only ambulance drivers transporting patients between towns"],"answer":1,"rationale":"Cap 242 requires prompt notification of formidable or notifiable infectious diseases by attending medical practitioners, heads of families/households, and persons in charge of schools, hotels, or vessels."},{"id":33,"domain":"Environmental Health","stem":"What is the purpose of a soakage pit (soak pit) connected downstream of a septic tank?","options":["To collect rainwater for drinking","To allow clarified liquid effluent to percolate gradually into porous soil without contaminating surface water","To store dry plastics for municipal recycling","To digest raw solid excreta above the ground surface"],"answer":1,"rationale":"Soak pit / leach field receives clarified effluent from septic tank for soil percolation/filtration; must be ≥15–30 m from water sources."},{"id":34,"domain":"Leadership & Management","stem":"During a maternity ward clinical audit, which criterion represents a measurable evidence-based audit standard rather than a vague slogan?","options":["Mothers should always feel happy inside labor rooms","Nurses must work much harder during busy shifts","Deliveries ought to look smoother than last year","Oxytocin administered within one minute for ninety-five percent births"],"answer":3,"rationale":"Effective audit standards are explicit, objective, measurable, and tied to evidence-based targets (e.g., ≥95% receiving prophylactic oxytocin within 1 minute of birth)."},{"id":35,"domain":"Mental Health Clinical","stem":"Which of the following statements regarding alcohol withdrawal and psychiatric emergencies is correct?","options":["In suspected Wernicke’s encephalopathy, intravenous glucose must be infused before thiamine to prevent brain damage.","Tricyclic antidepressant (TCA) overdose with widened QRS complexes is treated with intravenous sodium bicarbonate.","Delirium tremens typically resolves spontaneously within 4 hours of the last alcoholic drink.","Serotonin syndrome is differentiated from NMS by lead-pipe muscle rigidity and absent deep tendon reflexes."],"answer":1,"rationale":"TCA overdose → widened QRS → IV sodium bicarbonate. Wernicke → thiamine BEFORE glucose. DT peaks 48–72h. Serotonin syndrome = hyperreflexia + clonus."},{"id":36,"domain":"Research & Biostatistics","stem":"Which strategy MOST directly increases the statistical power (1 − β) of a quantitative nursing study?","options":["Reducing the sample size from 200 to 25","Lowering the significance threshold α from 0.05 to 0.001","Increasing the sample size (n)","Introducing random measurement error"],"answer":2,"rationale":"Increasing sample size reduces standard error and Type II error (β), directly increasing power (commonly targeted at ≥80%)."},{"id":37,"domain":"IMCI, KEPI & Nutrition","stem":"Which clinical sign reliably distinguishes kwashiorkor from marasmus during rapid pediatric community nutrition screening?","options":["Elevated birth weight continuing smoothly through toddlerhood years","Bilateral pitting edema, moon face, and sparse depigmented hair","Normal subcutaneous fat layers paired with brisk growth","Severe muscle wasting, alert hungry look, zero edema"],"answer":1,"rationale":"Kwashiorkor features bilateral pitting edema, apathy/irritability, 'flaky paint' dermatosis, and sparse reddish hair. Marasmus features severe wasting ('baggy pants' skin folds), hungry alert look, and NO edema."},{"id":38,"domain":"Community Diagnosis & HBC","stem":"A community health nurse has four scheduled home visits today: (1) a 2-day-old preterm newborn, (2) a stable hypertensive patient for BP check, (3) an active pulmonary TB patient on week 1 of therapy, and (4) a well-baby follow-up. Which order prevents cross-infection?","options":["Active TB patient → well-baby → hypertensive patient → preterm newborn","Well-baby → active TB patient → preterm newborn → hypertensive patient","Preterm newborn → well-baby → stable hypertensive patient → active pulmonary TB patient","Hypertensive patient → active TB patient → well-baby → preterm newborn"],"answer":2,"rationale":"Always visit the most vulnerable/cleanest households first (preterm newborn, well-baby) and infectious/communicable cases (active TB) LAST to prevent cross-infection."},{"id":39,"domain":"Mental Health Clinical","stem":"Which of the following statements regarding antipsychotic and antidepressant side effects is correct?","options":["Acute dystonia caused by haloperidol is treated immediately with IV/IM benzhexol (trihexyphenidyl) or benztropine.","Tardive dyskinesia is treated first-line by doubling the dose of oral benztropine.","Lithium carbonate toxicity is precipitated by hypernatraemia and high-salt diets.","Neuroleptic malignant syndrome is treated with flumazenil and intravenous sodium bicarbonate."],"answer":0,"rationale":"Acute dystonia → benzhexol/benztropine. Tardive dyskinesia → stop/switch to clozapine (benztropine worsens TD). Lithium toxicity → hyponatraemia/dehydration/NSAIDs. NMS → dantrolene/bromocriptine."},{"id":40,"domain":"Leadership & Management","stem":"In pharmaceutical inventory control, how does VEN analysis differ from ABC analysis?","options":["VEN classifies items by clinical criticality (Vital, Essential, Non-essential), whereas ABC classifies items by annual expenditure/value","ABC ranks drugs by colour of packaging; VEN ranks by shelf height","VEN applies only to stationery and office furniture","ABC excludes high-cost antibiotics completely"],"answer":0,"rationale":"ABC = annual monetary consumption (A = ~70–80% spend, few items). VEN = clinical importance/life-saving criticality (Vital must never stock out)."},{"id":41,"domain":"Curriculum & Education","stem":"How does a seminar typically differ from a symposium in nursing education?","options":["A seminar forbids questions while a symposium runs open floor debate","A seminar prioritizes peer discussion while a symposium uses expert speeches","A seminar seats five hundred while a symposium caps at six","A seminar covers bedside practice while a symposium covers theory only"],"answer":1,"rationale":"In a seminar, smaller groups discuss a paper/topic interactively under a chairperson; a symposium delivers sequential prepared talks by experts on facets of one theme."},{"id":42,"domain":"Environmental Health & Sanitation","stem":"In Kenya, eating damp improperly dried maize contaminated with Aspergillus flavus causes acute liver failure and long-term liver cancer via which toxin?","options":["Histamine scombroid marine fish toxin","Staphylococcal heat-stable dairy enterotoxin","Botulinum anaerobic canned neurotoxin","Aflatoxin hepatotoxic fungal mycotoxin"],"answer":3,"rationale":"Aflatoxins produced by Aspergillus flavus/parasiticus contaminate poorly dried maize and groundnuts in warm humid storage, causing acute aflatoxicosis (jaundice/liver necrosis) and chronic hepatocellular carcinoma."},{"id":43,"domain":"Emerging Trends & Global Health","stem":"Which everyday non-clinical consumer behavior is a MAJOR driver accelerating community-level antimicrobial resistance across Kenya?","options":["Completing full prescribed bacterial antibiotic courses as directed","Washing hands thoroughly with soap before preparing family meals","Buying partial antibiotic doses over counter without medical prescription","Receiving routine childhood vaccines preventing bacterial pneumonia early"],"answer":2,"rationale":"Self-medication, OTC dispensing without prescription, sharing leftover pills, and stopping early apply selective pressure favoring resistant bacteria—compounded by misuse in livestock."},{"id":44,"domain":"Kenya Health Policies","stem":"Which Kenyan statute compensates employees financially for injuries sustained or occupational diseases contracted 'out of and in the course of employment'?","options":["Work Injury Benefits Act (WIBA), 2007","Public Health Act (Cap 242)","Nurses Act (Cap 257)","Digital Health Act, 2023"],"answer":0,"rationale":"WIBA (2007) provides no-fault statutory compensation for work-related injury, disability, or death; OSHA (2007) sets workplace safety prevention duties."},{"id":45,"domain":"Mental Health Clinical","stem":"Which statement accurately differentiates delirium from dementia?","options":["Delirium has a chronic insidious onset over years with preserved attention and clear consciousness.","Dementia presents with an acute onset over hours and fluctuating level of consciousness worse at night.","Delirium presents acutely with fluctuating attention and clouded consciousness, whereas dementia is chronic with clear consciousness.","Both delirium and dementia are permanently irreversible neurodegenerative conditions with identical EEG patterns."],"answer":2,"rationale":"Delirium = acute, fluctuating, clouded consciousness (often reversible). Dementia = insidious, progressive, clear consciousness."},{"id":46,"domain":"Vocab, Spellings & Acronyms","stem":"Which pair accurately distinguishes 'vertical' vs 'horizontal' disease transmission?","options":["Vertical = mother-to-child (transplacental, intrapartum, breastfeeding); Horizontal = person-to-person or vector-to-person outside parent-child","Vertical = strictly faecal-oral; Horizontal = strictly genetic","Both refer exclusively to hospital room ventilation","Vertical = mosquito bites; Horizontal = strictly transplacental"],"answer":0,"rationale":"Vertical = mother-to-child (PMTCT prevents vertical HIV transmission). Horizontal = between individuals in a population."},{"id":47,"domain":"Curriculum & Education","stem":"How does a 'symposium' differ from a 'panel discussion' in nursing education?","options":["A symposium is informal with no prepared talks","A symposium features short prepared formal speeches by experts on different facets of one topic, whereas a panel holds an interactive conversation guided by a moderator","A panel bans audience questions completely","Both require identical lab equipment"],"answer":1,"rationale":"Symposium = sequential mini-presentations; Panel = moderated interactive dialogue among experts."},{"id":48,"domain":"Learning Theories & Development","stem":"Months after a child's clinic-coat fear faded through extinction, the crying unexpectedly returns suddenly on a single visit. Which Pavlovian phenomenon is shown?","options":["Stimulus discrimination distinguishing blue coats from white coats","Spontaneous recovery reappearing suddenly after apparent extinction pause","Operant punishment reducing crying through verbal reprimand scolding","Positive reinforcement rewarding crying using chocolate sweet candy"],"answer":1,"rationale":"Spontaneous recovery is the sudden, temporary reappearance of an extinguished conditioned response after a rest interval."},{"id":49,"domain":"Family Planning & RH","stem":"Which essential pre-procedure principle distinguishes voluntary surgical contraception such as bilateral tubal ligation from reversible methods?","options":["Minimum age limit of forty years for every client","Mandatory trial of injections for three prior years","Routine spousal authorization strictly mandatory under Kenyan law","Written informed consent stressing intended permanence before surgery"],"answer":3,"rationale":"BTL and vasectomy are intended to be permanent; voluntary, uncoerced, written informed consent confirming understanding of permanence and reversible alternatives is mandatory."},{"id":50,"domain":"Leadership & Management","stem":"Which leadership theory formulated by Robert Greenleaf prioritizes removing barriers and meeting followers’ developmental needs so the team thrives?","options":["Servant leadership","Bureaucratic leadership","Autocratic leadership","Scientific management"],"answer":0,"rationale":"Servant leadership places serving the growth, well-being, and empowerment of team members at the centre of leadership."},{"id":51,"domain":"Epidemiology & Research","stem":"What does the 'Iceberg Phenomenon of Disease' warn community nurses relying strictly on hospitalized case counts?","options":["Cold winter snow hides every tropical fever mosquito","Subclinical infections never transmit pathogens to healthy neighbors","Hospital beds capture one hundred percent of cases","Visible clinic cases mask vast hidden subclinical community disease"],"answer":3,"rationale":"Tip of the iceberg = diagnosed/hospitalized cases. Submerged mass = undiagnosed, asymptomatic, and subclinical cases in the community driving silent spread and late complications."},{"id":52,"domain":"Substance Abuse","stem":"In motivational interviewing for brief substance-use intervention, what does the acronym FRAMES stand for?","options":["Fluids, Resuscitation, Analgesia, Mobility, Education, Screening","Fast-track, Restraint, Admission, Monitoring, Evaluation, Sanctions","Feedback, Responsibility, Advice, Menu of options, Empathy, Self-efficacy","Fear, Rejection, Authority, Medication, Exclusion, Shame"],"answer":2,"rationale":"FRAMES = Feedback, Responsibility (patient's), Advice (clear), Menu of options, Empathy, Self-efficacy."},{"id":53,"domain":"Leadership & Management","stem":"What final step separates a completed clinical audit cycle from a simple one-time descriptive survey or data collection exercise?","options":["Re-auditing after changes to confirm sustained improvement","Presenting baseline failures once without proposing action","Sending anonymous spreadsheets straight to local journalists","Printing raw tally sheets and locking them away"],"answer":0,"rationale":"The clinical audit cycle 'closes the loop': select topic → set standards → measure current practice → compare against standards → implement change → RE-AUDIT to verify improvement."},{"id":54,"domain":"Community Diagnosis & HBC","stem":"In Dame Cicely Saunders' concept of 'Total Pain' guiding palliative nursing care, which four intertwined dimensions shape a patient's lived suffering?","options":["Physical, psychological, social, and spiritual dimensions interacting together","Legal, political, educational, and military administrative dimensions alone","Surgical, radiological, financial, and architectural ward dimensions only","Cardiac, pulmonary, renal, and hepatic organ failure scores"],"answer":0,"rationale":"Total pain recognizes that suffering in serious illness spans physical pain, psychological distress (fear/anxiety/depression), social loss (isolation/poverty/family strain), and spiritual distress (meaning/guilt/peace)."},{"id":55,"domain":"Leadership & Management","stem":"Which statement accurately describes organizational motivation and management theories?","options":["In Herzberg’s Two-Factor Theory, recognition and career advancement are hygiene factors that prevent dissatisfaction.","Henri Fayol’s principle of scalar chain requires every nurse to bypass immediate supervisors and report directly to the CEO.","William Ouchi’s Theory Z emphasizes long-term employment, consensual decision-making, and collective organizational loyalty.","In Victor Vroom’s Expectancy Theory, motivation depends solely on satisfying basic physiological needs before safety needs."],"answer":2,"rationale":"Theory Z (Ouchi) = long-term employment + consensus + collective responsibility. Recognition/advancement are Herzberg motivators; scalar chain = clear line of authority; hierarchy of needs = Maslow."},{"id":56,"domain":"Community Diagnosis & HBC","stem":"Which PRA tool asks local informants to sort household cards into piles representing locally defined levels of well-being or poverty?","options":["Problem tree","Historical timeline","Wealth ranking","Force-field analysis"],"answer":2,"rationale":"Wealth ranking uses local criteria (not just cash income) via card sorting to stratify households by relative socioeconomic vulnerability."},{"id":57,"domain":"Leadership & Management","stem":"How does clinical audit fundamentally differ from original clinical research in nursing practice?","options":["Audit never requires any written data collection plan","Audit creates brand-new drugs through randomized blinded trials","Audit measures whether practice meets existing known standards","Research ignores patient outcomes inside hospital wards"],"answer":2,"rationale":"Research asks 'What is the right thing to do?' (generates new generalizable knowledge), whereas clinical audit asks 'Are we doing the right thing?' (checks adherence to established standards)."},{"id":58,"domain":"Kenya Health Policies & Law","stem":"What core legal presumption guides clinicians assessing whether a patient with a psychiatric diagnosis has capacity to consent to treatment?","options":["Treat disagreement with doctors as automatic proof of incapacity","Deny capacity permanently to every unemployed adult patient","Presume capacity exists unless specific assessment proves otherwise","Presume incapacity automatically from any recorded clinic diagnosis"],"answer":2,"rationale":"Capacity is decision-specific, time-specific, and presumed present until demonstrated otherwise by testing understanding, appreciation, reasoning, and ability to communicate a choice."},{"id":59,"domain":"Research & Biostatistics","stem":"Nurses wash their hands far more thoroughly during a week when they notice an observer standing beside the ward sink with a clipboard. Which bias distorts the audit?","options":["Attrition bias arising from patients lost during follow-up","Recall bias distorting memories of events ten years prior","Hawthorne effect altering behavior due to awareness of observation","Publication bias suppressing negative research trials from journals"],"answer":2,"rationale":"The Hawthorne effect occurs when participants modify their behavior simply because they know they are being watched or studied."},{"id":60,"domain":"Sociology & Anthropology","stem":"Which post-marital residence pattern requires a newly married couple to live in a brand-new home independent of both parents?","options":["Patrilocal residence","Matrilocal residence","Neolocal residence","Avunculocal residence"],"answer":2,"rationale":"Neolocal = new independent home; Patrilocal = husband's family; Matrilocal = wife's family."},{"id":61,"domain":"Sociology & Anthropology","stem":"Which statement correctly matches Talcott Parsons’ Sick Role rights and obligations?","options":["Ethnocentrism means judging a culture strictly by its own standards.","Role strain occurs across two statuses; role conflict occurs within one status.","Obligations: exempt from work & permanently absolved from seeking care.","Rights: exempt from normal duties & not blamed; Obligations: want to get well & seek/cooperate with competent help."],"answer":3,"rationale":"Parsons: 2 Rights (exempt, not blamed) + 2 Obligations (want to recover, seek/cooperate). Role strain = 1 status; Role conflict = ≥2 statuses."},{"id":62,"domain":"Research & Biostatistics","stem":"When screening a population for a dangerous yet curable infection such as neonatal hypothyroidism, which diagnostic test property should public health planners prioritize first?","options":["High specificity ignoring missed cases to save money","High sensitivity minimizing missed false-negative sick newborn cases","Low negative predictive value creating extra repeat draws","Low reliability producing random daily laboratory test results"],"answer":1,"rationale":"Screening tests prioritize high sensitivity ('SnNout': a highly Sensitive test, when Negative, rules OUT disease) so dangerous treatable cases are not missed."},{"id":63,"domain":"Family Planning & RH","stem":"In the GATHER counseling framework for family planning services, what does the letter R instruct the nurse to ensure at the close of the visit?","options":["Return for follow-up or earlier if danger signs occur","Register the clients spouse before issuing any pills","Refuse method switching during the first twelve months","Recommend natural methods ahead of hormonal options"],"answer":0,"rationale":"GATHER: Greet, Ask, Tell, Help, Explain, Return for follow-up (clear date for resupply/check-up, and instruction to return anytime for side effects or warning signs)."},{"id":64,"domain":"Kenya Health Policies","stem":"Under the Kenya Essential Package for Health (KEPH), which facility level corresponds to a Health Centre vs a Sub-County (Primary) Hospital?","options":["Level 3 = Health Centre; Level 4 = Sub-County (Primary) Hospital","Level 2 = Health Centre; Level 5 = Sub-County Hospital","Level 1 = Health Centre; Level 3 = National Referral Hospital","Level 4 = Dispensary; Level 6 = Community Health Unit"],"answer":0,"rationale":"KEPH 6 tiers: L1 Community, L2 Dispensary, L3 Health Centre, L4 Primary/Sub-County Hospital, L5 County Referral, L6 National Teaching & Referral."},{"id":65,"domain":"Vocab, Spellings & Acronyms","stem":"Which spelling accurately names the threadworm/strongyloidiasis parasite capable of autoinfection?","options":["Strongyloidis stercoralis","Strongyloides stercoralis","Strongiloides stercorales","Strongyloides stercoralus"],"answer":1,"rationale":"Exact spelling: Strongyloides stercoralis (note 'y' and 'e' in -oides, 'is' in stercoralis)."},{"id":66,"domain":"Disaster Management","stem":"An emergency shelter hosts 1,000 displaced residents in a temperate/warm climate. Under Sphere standards, what is the minimum total covered living space needed?","options":["10,000 m²","500 m²","3,500 m²","1,000 m²"],"answer":2,"rationale":"Sphere = 3.5 m²/person × 1,000 = 3,500 m²."},{"id":67,"domain":"Research & Biostatistics","stem":"An exam score histogram clearly displays two separate prominent peaks, one around 42% and another near 78%. What should you suspect?","options":["Normal unimodal bell-curve error distribution","Bimodal distribution reflecting two mixed subgroups","Zero standard deviation across candidates","Complete absence of measurement variability"],"answer":1,"rationale":"A bimodal distribution has two distinct peaks (modes), strongly signaling that two different subgroups—such as trained vs untrained cohorts—may be combined in a single dataset."},{"id":68,"domain":"Environmental Health","stem":"Which tapeworm larval cyst found during post-mortem meat inspection appears as small pearly white 'measly beef' blisters inside bovine masseter and heart muscles?","options":["Enterobius vermicularis spreading directly via shared bedroom pillows","Ascaris lumbricoides transmitted purely through raw soil dust","Echinococcus granulosus limited exclusively to human brain tissue","Cysticercus bovis causing human Taenia saginata infection"],"answer":3,"rationale":"Cysticercus bovis (beef measles) in masseter, tongue, diaphragm, and cardiac muscles is the larval stage of Taenia saginata (beef tapeworm); thoroughly cooking or freezing beef kills cysts."},{"id":69,"domain":"Environmental Health","stem":"Which standard parameter set achieves reliable steam-under-pressure sterilization inside a conventional hospital autoclave?","options":["100°C at 5 psi for five minutes","110°C at 10 psi for ten minutes","121°C at 15 psi for fifteen minutes","160°C at 25 psi for sixty minutes"],"answer":2,"rationale":"Standard gravity autoclave cycle: 121°C, 15 psi (106 kPa), for 15–30 minutes (unwrapped 15–20 min; wrapped 30 min)."},{"id":70,"domain":"Law & Ethics","stem":"Under Section 18A(1) of the Nurses Act (Cap 257), which of the following constitutes professional misconduct?","options":["Fee-splitting with another practitioner, advertising or canvassing for patients, and gross negligence","Referring a complex obstetric emergency to a Level 5 referral hospital without family consent","Reporting suspected child abuse to the local children’s officer without obtaining parental permission","Delegating vital signs documentation to a qualified enrolled community health nurse"],"answer":0,"rationale":"Cap 257 s.18A(1): (c) fee-splitting, (d) advertising/soliciting, (f) failing to maintain standards, (g) gross negligence, (l) conflict of interest."},{"id":71,"domain":"Curriculum & Education","stem":"Which statement accurately lists the exact words of Harden’s SPICES curriculum model?","options":["Student-centred, Problem-based, Integrated, Competency-based, Evaluation, Systematic","Student-centred, Problem-based, Integrated, Community-based, Electives, Systematic","Student-centred, Problem-based, Interactive, Competency-based, Electives, Summative","Systematic, Practical, Integrated, Community-based, Evaluation, Student-centred"],"answer":1,"rationale":"SPICES = Student-centred, Problem-based, Integrated, Community-based, Electives, Systematic."},{"id":72,"domain":"Mental Health Clinical","stem":"Which phase of Hildegard Peplau’s Interpersonal Relations Theory involves building trust, setting boundaries, clarifying roles, and defining the patient’s health problem?","options":["Resolution phase","Exploitation phase","Orientation phase","Termination phase"],"answer":2,"rationale":"Peplau’s four phases: Orientation (trust/assessment) → Identification (working goals) → Exploitation (using resources) → Resolution (discharge/independence)."},{"id":73,"domain":"Research & Biostatistics","stem":"If the exact same HIV screening test moves from a high-prevalence urban clinic to a very low-prevalence rural village, how do its predictive values shift?","options":["Predictive values never change regardless of population prevalence","Both sensitivity and specificity plummet immediately to zero","Positive predictive value drops while negative predictive value rises","Positive predictive value rises while sensitivity drops sharply"],"answer":2,"rationale":"Sensitivity and specificity are intrinsic to the test, whereas PPV and NPV depend heavily on prevalence. Lower prevalence reduces PPV (more false positives proportionally) and raises NPV."},{"id":74,"domain":"Family Planning & RH","stem":"During counseling on the Billings Ovulation Method, which cervical mucus characteristic signals peak fertility immediately around the time of ovulation?","options":["Thick white sticky paste breaking quickly between fingertips","Complete absence of moisture with firm dry vulvar feeling","Scanty opaque yellowish mucus appearing only before menses","Clear slippery stretchy mucus resembling raw egg white"],"answer":3,"rationale":"High estrogen just before ovulation produces clear, slippery, stretchy cervical mucus (positive spinnbarkeit) resembling raw egg white, marking the most fertile days."},{"id":75,"domain":"Environmental Health","stem":"Which minimum housing standard most directly reduces transmission of airborne diseases like pulmonary TB and meningococcal meningitis?","options":["Removing indoor plumbing","Adequate cross-ventilation, natural daylight, and non-overcrowded floor/cubic air space","Installing thick unopenable plastic windows","Painting all interior walls bright red"],"answer":1,"rationale":"Cross-ventilation + sunlight (UV) + avoiding overcrowding dilute airborne droplet nuclei."},{"id":76,"domain":"HIS, Registers & Cold Chain","stem":"Why must frozen ice packs be 'conditioned' at room temperature before placing them inside a vaccine carrier for an outreach clinic?","options":["To make the carrier heavier for stability","To completely melt them into warm water","To allow frost to melt (hearing water slosh inside) so ice packs sit near 0°C and do NOT accidentally freeze freeze-sensitive vaccines like Pentavalent or Td","To sterilize the outside plastic"],"answer":2,"rationale":"Straight-from-freezer ice packs (−15 to −20°C) destroy freeze-sensitive vaccines (Pentavalent, PCV, Td, HepB, IPV); conditioning prevents freezing."},{"id":77,"domain":"Research & Biostatistics","stem":"Which of the following statements about bias and study designs in epidemiology is correct?","options":["A cross-sectional study follows exposed and unexposed cohorts forward in time to calculate relative risk (RR).","Selection bias occurs when participants alter their behaviour during observation simply because they know they are being studied.","A Type I error (α) occurs when a researcher fails to reject a false null hypothesis due to an underpowered sample.","Recall bias is a major systematic error in retrospective case-control studies when cases remember past exposures differently from controls."],"answer":3,"rationale":"Case-control studies are retrospective and prone to recall bias. Cross-sectional = prevalence snapshot; altering behaviour under observation = Hawthorne effect; failing to reject false H0 = Type II error (β)."},{"id":78,"domain":"IMCI, KEPI & Nutrition","stem":"Under IMCI Plan C for Severe Dehydration in an 8-month-old infant (no IV access failure), what is the exact Ringer’s Lactate IV fluid volume and timing?","options":["30 mL/kg over 1 hour, then 70 mL/kg over 5 hours (total 100 mL/kg in 6 hours)","10 mL/kg over 24 hours","75 mL/kg orally over 4 hours","30 mL/kg over 30 minutes, then 70 mL/kg over 2.5 hours (total 100 mL/kg in 3 hours)"],"answer":0,"rationale":"Plan C (100 mL/kg total): <12 months = 30 mL/kg in 1 hr + 70 mL/kg in 5 hrs (6 hrs). ≥12 months = 30 mL/kg in 30 min + 70 mL/kg in 2.5 hrs (3 hrs)."},{"id":79,"domain":"Sociology & Anthropology","stem":"Which sociological perspective views society as a complex system of interrelated organs working together to maintain stability and equilibrium?","options":["Symbolic interactionism","Conflict theory","Structural functionalism","Post-modernism"],"answer":2,"rationale":"Functionalism (Durkheim, Parsons) = society like a biological organism seeking homeostasis. Conflict theory (Marx) = power struggle/inequality."},{"id":80,"domain":"Mental Health Clinical","stem":"Which of the following statements regarding depressive and anxiety disorders is true?","options":["Generalized anxiety disorder requires excessive, uncontrollable worry on most days for at least 6 months.","Major depressive disorder is diagnosed when low mood persists for at least 48 hours without functional impairment.","Panic disorder is characterized by persistent fear of a single specific object such as spiders.","Obsessive-compulsive disorder compulsions are involuntary motor tics unrelated to relieving anxiety."],"answer":0,"rationale":"GAD = ≥6 months excessive worry. MDD = ≥2 weeks; Specific phobia = single object/situation; OCD compulsions = repetitive acts performed to neutralize obsessive anxiety."},{"id":81,"domain":"Family Planning & RH","stem":"A woman taking a twenty-one-day combined oral contraceptive pack misses three consecutive active pills during the first week of her cycle. What is the safest immediate action?","options":["Stop the entire pack permanently and wait for bleeding","Take one active pill now and use backup seven days","Skip remaining active pills and start iron placebo tablets","Swallow all three missed pills together on the spot"],"answer":1,"rationale":"For 3 or more missed active COC pills (30–35 mcg ethinyl estradiol): take 1 active pill as soon as remembered, continue 1 daily, and use a backup method (condoms) for 7 consecutive days; consider ECP if unprotected sex occurred in the past 5 days."},{"id":82,"domain":"Mental Health Clinical","stem":"Which symptom cluster accurately represents the NEGATIVE symptoms of schizophrenia?","options":["Auditory hallucinations, delusions, and disorganized speech","Euphoria, pressured speech, and grandiosity","Panic attacks, flashbacks, and nightmares","Affective flattening, alogia (poverty of speech), avolition, anhedonia, and asociality"],"answer":3,"rationale":"Negative symptoms reflect a loss/reduction of normal emotional and behavioural functions (the '5 As') and drive chronic disability."},{"id":83,"domain":"IMCI, KEPI & Nutrition","stem":"Under IMCI guidelines, which respiratory rate cutoff defines 'fast breathing' in a 4-month-old infant?","options":["≥30 breaths per minute","≥60 breaths per minute","≥50 breaths per minute","≥40 breaths per minute"],"answer":2,"rationale":"IMCI fast-breathing cutoffs: <2 months ≥60/min; 2 to <12 months ≥50/min; 12 months to 5 years ≥40/min."},{"id":84,"domain":"Leadership & Management","stem":"Which patient-care metric should drive nurse-to-patient staffing adjustments on a dynamic medical ward rather than relying strictly on raw bed count?","options":["Seniority date of the hospital medical superintendent alone","Alphabetical length of admitted patients' surnames on file","Exterior paint color chosen for the outpatient wing","Patient acuity and actual nursing dependency care hours"],"answer":3,"rationale":"Acuity-based staffing matches nursing hours and skill mix to actual patient care complexity/dependency (e.g., ventilated ICU vs stable convalescent patients) rather than static headcounts."},{"id":85,"domain":"Community Midwifery & Safe Motherhood","stem":"Approximately how much additional daily dietary energy (kilocalories) does a healthy woman need during the 2nd–3rd trimester of pregnancy versus during exclusive lactation?","options":["~+300 kcal/day in pregnancy; ~+500 kcal/day during lactation","~+1,500 kcal/day in pregnancy; ~0 kcal/day during lactation","~+50 kcal/day in pregnancy; ~+2,000 kcal/day during lactation","Restrict calories by −500 kcal/day during both"],"answer":0,"rationale":"Pregnancy adds ~300 kcal/day (2nd–3rd trimester); lactation is even more energy-demanding at ~+500 kcal/day."},{"id":86,"domain":"Curriculum & Education","stem":"A nursing faculty adds palliative care communication and disability-rights modules that had previously been missing from all training years. Which curriculum gap are they closing?","options":["Null curriculum gap by bringing excluded competencies into teaching","Scheduling gap by shortening annual student vacation breaks","Hidden curriculum gap by locking ward doors during rounds","Fiscal budget gap by raising student hostel accommodation fees"],"answer":0,"rationale":"Adding previously omitted high-value competencies directly addresses the null curriculum—what learners previously had no structured opportunity to study."},{"id":87,"domain":"Mental Health Clinical","stem":"When initiating lamotrigine for bipolar depression, why must the dose be titrated slowly over several weeks?","options":["To avoid sudden hyperglycaemic coma","To prevent acute renal failure","To minimize irreversible pulmonary fibrosis","To reduce the risk of life-threatening Stevens-Johnson Syndrome (SJS) / Toxic Epidermal Necrolysis (TEN)"],"answer":3,"rationale":"Rapid titration of lamotrigine markedly increases the risk of severe mucocutaneous rash (SJS/TEN); stop immediately if any rash develops."},{"id":88,"domain":"IMCI, KEPI & Nutrition","stem":"Which five antigens are combined in Kenya’s Pentavalent (DPT-HepB-Hib) vaccine?","options":["Dengue, Pertussis, Tetanus, Hep B, and Pneumococcus","Diphtheria, Pertussis, Tetanus, Hepatitis B, and Haemophilus influenzae type b","Diphtheria, Polio, Tetanus, Hepatitis A, and Hib","Diphtheria, Pertussis, Tuberculosis, Hepatitis B, and Measles"],"answer":1,"rationale":"Pentavalent = Diphtheria + Pertussis + Tetanus + HepB + Hib (0.5 mL IM, left outer thigh)."},{"id":89,"domain":"Curriculum & Education","stem":"Which of the following statements regarding test validity and evaluation is true?","options":["Content validity evaluates the degree to which examination items systematically represent the approved nursing syllabus blueprint.","Face validity is established statistically by calculating a Cronbach’s alpha coefficient of 0.80 or higher.","Criterion-referenced grading ranks nursing candidates strictly against the mean score of their classmates on a bell curve.","An Objective Structured Clinical Examination (OSCE) tests only written essay recall without observing clinical communication."],"answer":0,"rationale":"Content validity = matches syllabus blueprint/table of specifications. Cronbach’s alpha measures internal consistency reliability; ranking against peers is norm-referenced; OSCE observes clinical/communication skills."},{"id":90,"domain":"One Health, Zoonoses & NTDs","stem":"Which emergency intervention is strictly CONTRAINDICATED as field first aid after a venomous snakebite in rural Kenya?","options":["Applying a tight tourniquet, cutting the wound, or attempting to suck out venom","Keeping the victim calm and immobilizing the bitten limb at or slightly below heart level","Removing rings/tight clothing before swelling progresses","Rapid transport to a facility equipped with polyvalent antivenom"],"answer":0,"rationale":"Tourniquets cause gangrene; cutting/sucking worsens bleeding and infection. Calm, immobilize, transport urgently for antivenom."},{"id":91,"domain":"Community Health & PHC","stem":"Which statement accurately describes the public health bag technique during a home visit?","options":["The nurse places the bag directly on the patient’s bed and washes hands only after finishing all procedures.","Contaminated dressings are returned to the inner sterile compartment for safe incineration at the clinic.","The bag is placed on a clean protective barrier, and hands are washed both before opening the bag and after procedures.","Routine chronic follow-up visits take priority over acutely ill newborns and high-risk postpartum mothers."],"answer":2,"rationale":"Place bag on clean newspaper/barrier; wash hands BEFORE opening clean compartment and AFTER procedures; dispose waste separately; prioritize acute newborns/high-risk postpartum."},{"id":92,"domain":"CBR, Nutrition & Global Health","stem":"Under the social model of disability, what is considered the primary barrier restricting full participation by persons with disabilities?","options":["Irreversible cellular damage within the peripheral nervous system","Physical, attitudinal, and institutional barriers created by society","Inadequate hospital surgical capacity in rural tertiary centres","Inherited chromosomal variations passed across consecutive generations"],"answer":1,"rationale":"The medical model views disability as an individual defect; the social model identifies societal, environmental, and attitudinal barriers as the disabling factor."},{"id":93,"domain":"Curriculum & Education","stem":"A clinical mentor decides whether a graduating nurse may manage uncomplicated immunizations with distant supervision rather than direct bedside observation. What core judgment is being applied?","options":["Entrustment decision based on demonstrated supervision readiness","Pre-entry aptitude screening before college admission","Retrospective peer popularity rating from classmates","Norm-referenced class ranking across cohort scores"],"answer":0,"rationale":"EPA assessment centers on entrustment decisions—determining the safe level of supervision required (from observation only, to direct supervision, indirect supervision, or unsupervised practice)."},{"id":94,"domain":"Sociology & Anthropology","stem":"Which concept describes the disorientation, anxiety, and stress experienced when entering an unfamiliar culture?","options":["Ethnocentrism","Enculturation","Cultural relativism","Culture shock"],"answer":3,"rationale":"Culture shock = disorientation in an unfamiliar culture. Enculturation = learning one's own native culture; Acculturation = adapting traits when two cultures meet."},{"id":95,"domain":"Kenya Health Policies & Law","stem":"How does a 'supporter' differ from a substituted decision-maker when assisting a person under supported decision-making principles in the 2022 Amendment?","options":["A supporter sells the person's house without asking consent","A supporter helps the person decide without overriding autonomy","A supporter replaces the doctor during surgical procedures","A supporter signs lifelong detention warrants inside ward offices"],"answer":1,"rationale":"Supported decision-making preserves legal capacity: the supporter explains options, aids communication, and helps express the patient's own will and preferences rather than deciding for them."},{"id":96,"domain":"Community Health Strategy & MOH Tools","stem":"At month end, a Community Health Assistant compiles data submitted by all promoters in a unit. Which tool summarizes those logs?","options":["MOH 100 community referral carbon book","MOH 515 extension worker monthly summary","MOH 513 household enumeration baseline register","MOH 511 child welfare clinic register"],"answer":1,"rationale":"After verifying MOH 514 logs at the monthly review meeting, the CHEW/CHA aggregates them into MOH 515 before submission to the sub-county focal person and HRIO for KHIS/DHIS2 entry. MOH 100 is the referral form, MOH 513 is the household register, and MOH 511 is a facility CWC register."},{"id":97,"domain":"Kenya Health Policies","stem":"Which ethical principle specifically obligates the nurse to 'do no harm' (avoid unnecessary injury, medication errors, or futile suffering)?","options":["Justice","Non-maleficence","Fidelity","Autonomy"],"answer":1,"rationale":"Non-maleficence = avoid causing harm; Beneficence = actively promote good; Justice = fairness; Autonomy = self-determination."},{"id":98,"domain":"Environmental Health & Sanitation","stem":"During routine immunization in a busy clinic, the yellow puncture-proof sharps safety box reaches three-quarters full. What is the immediate action?","options":["Compact needles down using forceps carefully","Continue using until lid overflows completely","Seal box securely and replace immediately","Empty contents into red infectious bin"],"answer":2,"rationale":"Sharps boxes must be sealed and replaced once three-quarters (75%) full to prevent needlestick injuries during disposal. Never compact, overfill, or empty sharps into another bag or bin."},{"id":99,"domain":"Environmental Health","stem":"Why is ante-mortem inspection performed on live cattle in the lairage before slaughter at a licensed municipal abattoir?","options":["Verify exact farm mileage driven by transport trucks","Determine optimal retail price per kilogram of brisket","Grade marble fat coloring for export hotel menus","Detect zoonotic or febrile illness hidden after dressing"],"answer":3,"rationale":"Ante-mortem inspection catches neurological signs (e.g., rabies), fever, emaciation, anthrax suspicion, or systemic disease that may be hard to detect on a dressed carcass."},{"id":100,"domain":"Community Diagnosis & HBC","stem":"Why should a community diagnosis questionnaire be pre-tested (piloted) on about 10% of the sample in a similar neighbouring community?","options":["To check clarity, cultural appropriateness, skip logic, and administration time before the actual survey","To merge the pilot responses into the final dataset to raise statistical power","To replace ethical clearance from the Institutional Review Board","To eliminate the need for training research assistants"],"answer":0,"rationale":"Pre-testing in a comparable non-study site detects ambiguous wording, translation errors, and timing issues; pilot data are NOT included in final study results."},{"id":101,"domain":"HIS, Registers & Cold Chain","stem":"At what temperature range must ALL routine KEPI vaccines be stored inside a health-facility vaccine refrigerator?","options":["+2°C to +8°C","−20°C to −10°C","+10°C to +18°C","Room temperature (20–25°C)"],"answer":0,"rationale":"Facility-level KEPI storage standard = +2°C to +8°C (with twice-daily temperature recording, morning & evening, including weekends)."},{"id":102,"domain":"CBR, Nutrition & Global Health","stem":"What defines the classic 'epidemiological transition' observed as low-income populations undergo economic and demographic development?","options":["A shift in dominant mortality from infectious diseases toward chronic non-communicable diseases","A complete replacement of chronic cardiovascular illness by acute measles outbreaks","A sudden decline in average life expectancy below forty years nationwide","A permanent disappearance of all road-traffic injuries and occupational hazards"],"answer":0,"rationale":"As sanitation, vaccines, and nutrition improve, populations shift from infectious/maternal burden toward NCDs (cardiovascular, diabetes, cancer)."},{"id":103,"domain":"Research & Biostatistics","stem":"Which statistical test is most appropriate to compare whether vaccination status (yes or no) is associated with malaria infection (positive or negative) across independent patients?","options":["Independent t-test comparing two continuous normally distributed means","Pearson correlation linking two continuous interval height measurements","One-way ANOVA comparing continuous blood pressure across regions","Chi-square test assessing association between categorical nominal variables"],"answer":3,"rationale":"Both variables are categorical (binary/nominal); the Chi-square test evaluates whether observed cell frequencies differ significantly from expected frequencies under independence."},{"id":104,"domain":"Mental Health Clinical","stem":"Which statement regarding lithium carbonate monitoring is true?","options":["Therapeutic window is 0.6–1.2 mEq/L; toxicity (>1.5 mEq/L) is precipitated by dehydration, low sodium, NSAIDs, and thiazides.","Loop and thiazide diuretics speed up lithium excretion safely.","Lithium toxicity is prevented by taking ibuprofen daily and avoiding table salt.","Therapeutic ceiling for lithium is 0.2 mEq/L."],"answer":0,"rationale":"Lithium: 0.6–1.2 mEq/L; >1.5 = toxic. Low Na+, dehydration, NSAIDs, thiazides ↓ clearance → toxicity."},{"id":105,"domain":"Risk Comms & Infodemic Mgmt","stem":"A mother believes receiving four vaccines in one clinic visit will 'overwhelm' her infant's tiny immune system. How should the nurse respond accurately?","options":["Routine vaccines use tiny antigen loads infants handle easily daily","Mix all four liquid vaccines inside one single syringe barrel","Dilute each single vaccine dose by half using sterile water","Delay three vaccines permanently until child starts primary school"],"answer":0,"rationale":"Infants encounter thousands of environmental antigens daily; modern combination/simultaneous vaccines use a tiny fraction of immune capacity and safely avoid extra visits and missed opportunities."},{"id":106,"domain":"IMCI, KEPI & Nutrition","stem":"Which Mid-Upper Arm Circumference cutoff defines Moderate Acute Malnutrition among children aged six to fifty-nine months during Kenyan outreach screening?","options":["Above fourteen point zero centimeters on either arm","Eleven point five to twelve point four centimeters","Below eleven point five centimeters on left arm","Twelve point five to thirteen point five centimeters"],"answer":1,"rationale":"MUAC 11.5–12.4 cm (Yellow tape band) indicates Moderate Acute Malnutrition (MAM), managed via Supplementary Feeding Program (SFP) / CSB++ rather than OTP."},{"id":107,"domain":"Learning Theories & Development","stem":"Which key distinction separates Erik Erikson's psychosocial theory from Sigmund Freud's psychosexual theory?","options":["Erikson ignores cultural society; Freud ignores unconscious desires","Both focus strictly on toilet training alone forever","Freud spans late adulthood socially; Erikson ends at three","Erikson spans entire lifespan socially; Freud ends near adolescence"],"answer":3,"rationale":"Erikson covers 8 social/relational crises from birth through old age; Freud focuses on 5 psychosexual stages largely shaped by adolescence."},{"id":108,"domain":"Curriculum & Education","stem":"Which sequence lists curriculum documents from broadest to narrowest?","options":["Syllabus → Curriculum → Lesson plan → Scheme of work","Scheme of work → Syllabus → Curriculum → Lesson plan","Lesson plan → Scheme of work → Syllabus → Curriculum","Curriculum → Syllabus → Scheme of work → Lesson plan"],"answer":3,"rationale":"Broad→narrow: Curriculum → Syllabus → Scheme of work → Lesson plan."},{"id":109,"domain":"Law & Ethics","stem":"Which constitutional article protects the right of every Kenyan to emergency medical treatment?","options":["Article 24","Article 27","Article 41","Article 43"],"answer":3,"rationale":"Art. 43 = right to highest attainable standard of health & emergency medical treatment; Art. 41 = fair labour; Art. 24 = limitation of rights; Art. 27 = equality."},{"id":110,"domain":"Curriculum & Education","stem":"Which of the following statements regarding curriculum design models is true?","options":["Hilda Taba’s grassroots curriculum model begins with diagnosing learner needs before formulating objectives.","Ralph Tyler’s model is a cyclic five-stage framework that places evaluation as the starting point.","Lawrence Stenhouse’s model insists on rigid pre-specified behavioural objectives for every lesson.","In the curriculum document hierarchy, a scheme of work is broader than both the syllabus and the curriculum."],"answer":0,"rationale":"Taba (1962) starts with diagnosing learner needs (bottom-up). Tyler (1949) is linear starting with objectives; Wheeler is cyclic; Stenhouse is process model; Broad→narrow: Curriculum → Syllabus → Scheme of work → Lesson plan."},{"id":111,"domain":"Mental Health Clinical","stem":"Which antidepressant overdose causes widened QRS complex (>100 ms) on ECG requiring urgent IV sodium bicarbonate?","options":["Lithium carbonate","Tricyclic antidepressants (e.g., amitriptyline)","Selective serotonin reuptake inhibitors (e.g., fluoxetine)","Disulfiram"],"answer":1,"rationale":"TCA overdose blocks cardiac Na+ channels → widened QRS / ventricular arrhythmias → IV sodium bicarbonate."},{"id":112,"domain":"Community Midwifery & Safe Motherhood","stem":"A sudden loud noise makes a healthy newborn fling both arms outward, extend fingers, then draw arms inward crying. Which normal reflex is shown?","options":["Rooting reflex fading around three to four months","Plantar grasp reflex fading around nine to twelve months","Moro startle reflex disappearing around four to six months","Babinski reflex persisting normally past two full years"],"answer":2,"rationale":"The Moro (startle) reflex is present at birth and disappears by ~4–6 months. Asymmetry suggests clavicle fracture or brachial plexus injury (Erb's palsy); persistence beyond 6 months warns of neuro-motor delay."},{"id":113,"domain":"Emerging Trends & Global Health","stem":"Which factor is accurately classified as a 'commercial determinant of health' driving rising non-communicable diseases among Kenyan adolescents?","options":["Inherited autosomal recessive hemoglobin mutation passed from parents","Seasonal monsoon winds shifting coastal afternoon ocean tides","Natural solar ultraviolet rays supporting vitamin D skin synthesis","Aggressive youth marketing of sugary drinks, vapes, and tobacco"],"answer":3,"rationale":"Commercial determinants are private-sector strategies, products, and lobbying (ultra-processed food, alcohol, tobacco, e-cigarettes, gambling) that shape environments and drive NCDs."},{"id":114,"domain":"Curriculum & Education","stem":"Which sequence accurately represents Ralph Tyler’s four fundamental curriculum questions?","options":["Evaluation → Experiences → Purpose → Organization","Educational purposes (objectives) → Selecting learning experiences → Organizing experiences → Evaluation","Budget → Lecture halls → Textbooks → Exams","Exams → Discipline → Timetable → Objectives"],"answer":1,"rationale":"Tyler’s 1949 rationale asks 4 sequential questions: What purposes? Which experiences? How organized? How evaluated?"},{"id":115,"domain":"Ethical Dilemmas","stem":"A local employer phones the outpatient clinic asking whether an absent cashier attended for HIV testing or mental health counseling. Which response fulfills ethical standards?","options":["Email diagnostic summary straight to employer human resources desk","Neither confirm nor deny attendance without patient's written authorization","Confirm attendance politely while omitting exact laboratory test name","Tell employer patient probably fakes illness for extra rest"],"answer":1,"rationale":"Even confirming that someone visited a specific clinic breaches privacy. Require explicit patient authorization before sharing anything."},{"id":116,"domain":"Leadership & Management","stem":"In healthcare staffing, adding one extra night-shift nurse produces a smaller incremental rise in output than earlier hires. Which economic law describes this?","options":["Diminishing marginal returns shrinking extra gain per input","Price elasticity doubling demand whenever wages drop slightly","Fixed overhead stability eliminating all monthly salary bills","Break-even equilibrium guaranteeing zero patient safety errors forever"],"answer":0,"rationale":"Law of diminishing marginal returns: holding other resources constant, adding successive units of one input eventually yields progressively smaller additional output."},{"id":117,"domain":"Epidemiology & Research","stem":"Which study design is most appropriate for investigating a rare disease and yields an Odds Ratio (OR) as its primary measure of association?","options":["Prospective cohort study","Cross-sectional prevalence survey","Randomized controlled trial","Retrospective case-control study"],"answer":3,"rationale":"Case-control = best for rare diseases, compares exposure odds → Odds Ratio (OR). Cohort = incidence & Relative Risk (RR)."},{"id":118,"domain":"Leadership & Management","stem":"In Donabedian’s quality assessment framework, nurse-to-patient ratio, equipment availability, and policy manuals belong to which component?","options":["Outcome","Process","Structure","Benchmarking"],"answer":2,"rationale":"Donabedian: Structure = inputs/setting (staff, equipment, policies); Process = how care is delivered; Outcome = patient results (mortality, recovery)."},{"id":119,"domain":"Risk Comms & Infodemic Mgmt","stem":"A patient with hypertension stops taking daily lisinopril whenever he feels energetic, declaring 'I only need medicine when my head aches.' Which fact flips this myth?","options":["Skipping pills strengthens heart muscle elasticity across older years","Hypertension is usually silent yet steadily damages vessels and organs","Blood pressure drops permanently after one single normal reading","Headaches reliably alert every patient before stroke ever strikes"],"answer":1,"rationale":"Hypertension is the 'silent killer'—absence of headache does NOT mean normal blood pressure. Stopping medication risks rebound spikes, stroke, MI, and kidney failure."},{"id":120,"domain":"Environmental Health & Sanitation","stem":"Under Kenya's Public Health Act Cap 242, a restaurant cook develops acute watery diarrhoea and vomiting during service. What is the mandatory action?","options":["Assign cook to dishwashing until recovered","Allow cooking while wearing double gloves","Give oral rehydration salts on duty","Exclude cook from handling food immediately"],"answer":3,"rationale":"Any food handler with acute diarrhoea, vomiting, jaundice, or infected skin lesions must be excluded immediately from food handling to prevent foodborne outbreaks, and only cleared to return after medical assessment."}];
+    const STORAGE_MISS_KEY = "proctor_cat1_misses_v1";
+    const STORAGE_NAME_KEY = "proctor_cat1_name_v1";
+    const CAT_LABEL = "CAT 1";
+    const GOOGLE_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycbwty_bCo5mJp4hP70AVqMZrKuuNszsf8XvZUC_Pvc57gCE2RKZnRIVY8D3GdZqeO-5FTQ/exec";
+
+    let masterBank = [];
+    let missedStems = new Set();
+    let activeQuestions = [];
+    let selectedMode = "random120";
+    let currentIndex = 0;
+    let userAnswers = [];
+    let flagged = [];
+    let examActive = false;
+    let submitted = false;
+    let activeFilter = "all";
+    let secondsRemaining = 120 * 60;
+    let initialSeconds = 120 * 60;
+    let timerPaused = false;
+    let timerInterval = null;
+    let proctorSwitches = 0;
+    let mediaStream = null;
+    let audioCtx = null;
+    let micRafId = null;
+    let calcExpr = "";
+
+    const normStem = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+
+    function loadStorage() {
+      const seen = new Set();
+      masterBank = [];
+      const addItems = (arr) => {
+        if (!Array.isArray(arr)) return 0;
+        let added = 0;
+        for (const q of arr) {
+          if (!q || !q.stem || !Array.isArray(q.options) || q.options.length !== 4) continue;
+          const k = normStem(q.stem);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          masterBank.push({
+            id: masterBank.length + 1,
+            domain: String(q.domain || "General").trim(),
+            stem: String(q.stem).trim(),
+            options: q.options.map(o => String(o).trim()),
+            answer: Number(q.answer),
+            rationale: String(q.rationale || "").trim()
+          });
+          added++;
+        }
+        return added;
+      };
+      addItems(BUILTIN_BANK);
+
+      try {
+        const savedMisses = JSON.parse(localStorage.getItem(STORAGE_MISS_KEY) || "[]");
+        missedStems = new Set(Array.isArray(savedMisses) ? savedMisses : []);
+      } catch (_) {
+        missedStems = new Set();
+      }
+      refreshLaunchStats();
+    }
+
+    function saveMisses() {
+      try { localStorage.setItem(STORAGE_MISS_KEY, JSON.stringify([...missedStems])); } catch (_) {}
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Elements
+    const launchView = document.getElementById("launchView");
+    const examView = document.getElementById("examView");
+    const resultsView = document.getElementById("resultsView");
+    const timerBox = document.getElementById("timerBox");
+    const answeredPill = document.getElementById("answeredPill");
+    const proctorBadge = document.getElementById("proctorBadge");
+    const navGrid = document.getElementById("navGrid");
+    const navTitleLabel = document.getElementById("navTitleLabel");
+    const qNumberBadge = document.getElementById("qNumberBadge");
+    const qStem = document.getElementById("qStem");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const flagBtn = document.getElementById("flagBtn");
+    const flagText = document.getElementById("flagText");
+    const flaggedSummary = document.getElementById("flaggedSummary");
+    const answeredCount = document.getElementById("answeredCount");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const toggleTimerBtn = document.getElementById("toggleTimerBtn");
+    const submitExamBtn = document.getElementById("submitExamBtn");
+    const submitModal = document.getElementById("submitModal");
+    const modalSummary = document.getElementById("modalSummary");
+    const cancelSubmitBtn = document.getElementById("cancelSubmitBtn");
+    const confirmSubmitBtn = document.getElementById("confirmSubmitBtn");
+    const newPaperBtn = document.getElementById("newPaperBtn");
+    const backToMenuBtn = document.getElementById("backToMenuBtn");
+    const startExamBtn = document.getElementById("startExamBtn");
+    const shuffleOptsCheck = document.getElementById("shuffleOptsCheck");
+    const toastBanner = document.getElementById("toastBanner");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const proctorWarningsEl = document.getElementById("proctorWarnings");
+    const calcBox = document.getElementById("calcBox");
+    const calcToggleBtn = document.getElementById("calcToggleBtn");
+    const calcCloseBtn = document.getElementById("calcCloseBtn");
+    const calcScreen = document.getElementById("calcScreen");
+    const camBox = document.getElementById("camBox");
+    const camToggleBtn = document.getElementById("camToggleBtn");
+    const camCloseBtn = document.getElementById("camCloseBtn");
+    const camVideo = document.getElementById("camVideo");
+    const micFill = document.getElementById("micFill");
+    const micStatus = document.getElementById("micStatus");
+
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.remove("hidden");
+      clearTimeout(toastBanner._t);
+      toastBanner._t = setTimeout(() => toastBanner.classList.add("hidden"), 4000);
+    }
+
+    function refreshLaunchStats() {
+      const domains = new Set(masterBank.map(q => q.domain));
+      document.getElementById("bankSizeStat").textContent = String(masterBank.length);
+      document.getElementById("domainCountStat").textContent = String(domains.size);
+      document.getElementById("missedCountStat").textContent = String(masterBank.length);
+    }
+
+    function buildPaper() {
+      const nameInput = document.getElementById("candidateNameInput");
+      const candName = (nameInput?.value || "").trim();
+      if (!candName) {
+        showToast("Please enter your full name before starting.");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      try { localStorage.setItem(STORAGE_NAME_KEY, candName); } catch (_) {}
+      const picked = shuffleArray(masterBank);
+
+      const doShuffleOpts = shuffleOptsCheck.checked;
+      activeQuestions = picked.map((q, idx) => {
+        let opts = [...q.options];
+        let ans = q.answer;
+        if (doShuffleOpts) {
+          const correctText = opts[ans];
+          opts = shuffleArray(opts);
+          ans = opts.indexOf(correctText);
+        }
+        return {
+          num: idx + 1,
+          domain: q.domain,
+          stem: q.stem,
+          options: opts,
+          answer: ans,
+          rationale: q.rationale
+        };
+      });
+
+      currentIndex = 0;
+      userAnswers = new Array(activeQuestions.length).fill(null);
+      flagged = new Array(activeQuestions.length).fill(false);
+      proctorSwitches = 0;
+      proctorWarningsEl.textContent = "0";
+      initialSeconds = activeQuestions.length * 60;
+      secondsRemaining = initialSeconds;
+      timerPaused = false;
+      toggleTimerBtn.textContent = "Pause";
+      examActive = true;
+      submitted = false;
+      activeFilter = "all";
+      navTitleLabel.textContent = `Question Navigator (1–${activeQuestions.length})`;
+
+      launchView.classList.add("hidden");
+      resultsView.classList.add("hidden");
+      examView.classList.remove("hidden");
+      timerBox.classList.remove("hidden");
+      answeredPill.classList.remove("hidden");
+      proctorBadge.classList.remove("hidden");
+      renderTimer();
+      renderQuestion();
+      renderNav();
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerPaused || submitted || !examActive) return;
+        if (secondsRemaining > 0) {
+          secondsRemaining--;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          gradeExam();
+        }
+      }, 1000);
+    }
+
+    function renderTimer() {
+      const m = Math.floor(secondsRemaining / 60);
+      const s = secondsRemaining % 60;
+      timerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      timerDisplay.className = secondsRemaining <= 600 ? "timer-warn" : "timer-mono";
+    }
+
+    function renderNav() {
+      navGrid.innerHTML = "";
+      let answered = 0;
+      let flagCount = 0;
+      activeQuestions.forEach((_, idx) => {
+        if (userAnswers[idx] !== null) answered++;
+        if (flagged[idx]) flagCount++;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = idx + 1;
+        let cls = "nav-btn";
+        if (flagged[idx]) cls += " flg";
+        else if (userAnswers[idx] !== null) cls += " ans";
+        if (idx === currentIndex) cls += " cur";
+        btn.className = cls;
+        btn.addEventListener("click", () => {
+          currentIndex = idx;
+          renderQuestion();
+          renderNav();
+        });
+        navGrid.appendChild(btn);
+      });
+      answeredCount.textContent = `${answered}/${activeQuestions.length}`;
+      flaggedSummary.textContent = `${flagCount} flagged`;
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[currentIndex];
+      const letters = ["A", "B", "C", "D"];
+      qNumberBadge.textContent = `Question ${currentIndex + 1} of ${activeQuestions.length}`;
+      qStem.textContent = q.stem;
+
+      if (flagged[currentIndex]) {
+        flagBtn.className = "flag-btn flagged";
+        flagText.textContent = "Flagged";
+      } else {
+        flagBtn.className = "flag-btn";
+        flagText.textContent = "Flag for Review";
+      }
+
+      optionsContainer.innerHTML = "";
+      q.options.forEach((optText, optIdx) => {
+        const isSelected = userAnswers[currentIndex] === optIdx;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = isSelected ? "opt-card selected" : "opt-card";
+        const badge = document.createElement("span");
+        badge.className = "opt-letter";
+        badge.textContent = letters[optIdx];
+        const text = document.createElement("span");
+        text.textContent = optText;
+        card.appendChild(badge);
+        card.appendChild(text);
+        card.addEventListener("click", () => {
+          userAnswers[currentIndex] = optIdx;
+          renderQuestion();
+          renderNav();
+        });
+        optionsContainer.appendChild(card);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === activeQuestions.length - 1;
+    }
+
+    function gradeExam() {
+      submitted = true;
+      examActive = false;
+      if (timerInterval) clearInterval(timerInterval);
+      submitModal.classList.add("hidden");
+      examView.classList.add("hidden");
+      resultsView.classList.remove("hidden");
+      timerBox.classList.add("hidden");
+      calcBox.classList.add("hidden");
+      stopMedia();
+
+      let correct = 0;
+      const domainStats = {};
+      activeQuestions.forEach((q, idx) => {
+        if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
+        domainStats[q.domain].total++;
+        const k = normStem(q.stem);
+        if (userAnswers[idx] === q.answer) {
+          correct++;
+          domainStats[q.domain].correct++;
+          missedStems.delete(k);
+        } else {
+          missedStems.add(k);
+        }
+      });
+      saveMisses();
+      refreshLaunchStats();
+
+      const total = activeQuestions.length;
+      const pct = Math.round((correct / total) * 1000) / 10;
+      const missedList = [];
+      activeQuestions.forEach((q, idx) => {
+        if (userAnswers[idx] !== q.answer) missedList.push(q.stem);
+      });
+      sendResultToSheet({
+        name: (document.getElementById("candidateNameInput")?.value || "").trim() || "Unknown",
+        mode: CAT_LABEL,
+        score: correct,
+        total,
+        percent: pct,
+        tabSwitches: proctorSwitches,
+        missed: missedList
+      });
+      document.getElementById("scoreFraction").textContent = `${correct}/${total}`;
+      document.getElementById("scorePercent").textContent = `${pct}%`;
+
+      const gradeBadge = document.getElementById("gradeBadge");
+      if (pct >= 75) {
+        gradeBadge.textContent = pct >= 95.8 ? "Distinction • Target Hit (≥95.8%)" : "Distinction (≥75%)";
+        gradeBadge.style.background = "#d1fae5"; gradeBadge.style.color = "#065f46";
+      } else if (pct >= 65) {
+        gradeBadge.textContent = "Credit (65–74%)";
+        gradeBadge.style.background = "#ccfbf1"; gradeBadge.style.color = "#115e59";
+      } else if (pct >= 50) {
+        gradeBadge.textContent = "Pass (50–64%)";
+        gradeBadge.style.background = "#fef3c7"; gradeBadge.style.color = "#92400e";
+      } else {
+        gradeBadge.textContent = "Fail (<50%)";
+        gradeBadge.style.background = "#ffe4e6"; gradeBadge.style.color = "#9f1239";
+      }
+
+      const elapsed = initialSeconds - secondsRemaining;
+      const em = Math.floor(elapsed / 60);
+      const es = elapsed % 60;
+      document.getElementById("scoreSubtext").textContent =
+        `Distinction: ≥75% • Personal Target: ≥95.8% (115/120). Time used: ${em}m ${es}s. Proctor flags: ${proctorSwitches}. Saved misses updated (${missedStems.size} total).`;
+
+      const domainBox = document.getElementById("domainBreakdown");
+      domainBox.innerHTML = "";
+      Object.entries(domainStats).forEach(([dom, st]) => {
+        const dpct = Math.round((st.correct / st.total) * 100);
+        const barColor = dpct >= 75 ? "#10b981" : dpct >= 50 ? "#f59e0b" : "#f43f5e";
+        const card = document.createElement("div");
+        card.className = "dom-card";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-weight:600;gap:6px;">
+            <span>${dom}</span><span>${st.correct}/${st.total} (${dpct}%)</span>
+          </div>
+          <div class="bar-bg"><div style="height:100%;width:${dpct}%;background:${barColor};"></div></div>
+        `;
+        domainBox.appendChild(card);
+      });
+
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReviewList() {
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      const filtered = activeQuestions.map((q, idx) => ({ q, idx })).filter(({ q, idx }) => {
+        if (activeFilter === "missed") return userAnswers[idx] !== q.answer;
+        if (activeFilter === "flagged") return flagged[idx];
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        reviewList.innerHTML = `<div class="card" style="text-align:center;color:#64748b;">No questions match this filter.</div>`;
+        return;
+      }
+
+      filtered.forEach(({ q, idx }) => {
+        const picked = userAnswers[idx];
+        const isCorrect = picked === q.answer;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.borderColor = isCorrect ? "#a7f3d0" : "#fecdd3";
+
+        const optionsHtml = q.options.map((opt, oIdx) => {
+          let cls = "rev-opt";
+          let tag = "";
+          if (oIdx === q.answer) {
+            cls += " correct";
+            tag = `<span style="margin-left:auto;font-size:12px;font-weight:700;">✓ Correct</span>`;
+          } else if (oIdx === picked && !isCorrect) {
+            cls += " wrong";
+            tag = `<span style="margin-left:auto;font-size:12px;font-weight:700;">✗ Your Pick</span>`;
+          }
+          return `<div class="${cls}"><strong>${letters[oIdx]}.</strong><span>${opt}</span>${tag}</div>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;padding:3px 8px;border-radius:5px;background:${isCorrect ? "#d1fae5" : "#ffe4e6"};color:${isCorrect ? "#065f46" : "#9f1239"};">
+              Q${idx + 1} • ${isCorrect ? "CORRECT" : (picked === null ? "UNANSWERED" : "MISSED")} • ${q.domain}
+            </span>
+            ${flagged[idx] ? `<span style="font-size:12px;font-weight:600;color:#d97706;">⚑ Flagged</span>` : ""}
+          </div>
+          <p style="font-size:15px;font-weight:600;margin:0 0 10px 0;">${q.stem}</p>
+          <div>${optionsHtml}</div>
+          <div class="trap-box"><strong style="color:#5eead4;">Trap Dissection:</strong> ${q.rationale}</div>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    // Mode Selection
+    document.querySelectorAll(".mode-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedMode = btn.dataset.mode;
+        document.querySelectorAll(".mode-card").forEach(b => {
+          b.className = b.dataset.mode === selectedMode ? "mode-card active" : "mode-card";
+        });
+      });
+    });
+
+    startExamBtn.addEventListener("click", buildPaper);
+    newPaperBtn.addEventListener("click", buildPaper);
+    backToMenuBtn.addEventListener("click", () => {
+      resultsView.classList.add("hidden");
+      examView.classList.add("hidden");
+      launchView.classList.remove("hidden");
+      timerBox.classList.add("hidden");
+      answeredPill.classList.add("hidden");
+      proctorBadge.classList.add("hidden");
+      refreshLaunchStats();
+    });
+
+    // Safe Calculator
+    function computeCalc(expr) {
+      const tokens = expr.match(/(\d+\.?\d*|[+\-*/])/g);
+      if (!tokens) return "0";
+      let nums = [];
+      let ops = [];
+      for (const t of tokens) {
+        if ("+-*/".includes(t)) ops.push(t);
+        else nums.push(parseFloat(t));
+      }
+      if (nums.length === 0) return "0";
+      let i = 0;
+      while (i < ops.length) {
+        if (ops[i] === "*" || ops[i] === "/") {
+          const res = ops[i] === "*" ? nums[i] * nums[i + 1] : (nums[i + 1] === 0 ? NaN : nums[i] / nums[i + 1]);
+          nums.splice(i, 2, res);
+          ops.splice(i, 1);
+        } else { i++; }
+      }
+      let total = nums[0];
+      for (let j = 0; j < ops.length; j++) {
+        total = ops[j] === "+" ? total + nums[j + 1] : total - nums[j + 1];
+      }
+      return Number.isFinite(total) ? String(Math.round(total * 100000) / 100000) : "Error";
+    }
+
+    document.querySelectorAll(".calc-key").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.val;
+        if (v === "C") { calcExpr = ""; calcScreen.value = "0"; }
+        else if (v === "DEL") { calcExpr = calcExpr.slice(0, -1); calcScreen.value = calcExpr || "0"; }
+        else if (v === "=") { calcExpr = computeCalc(calcExpr); calcScreen.value = calcExpr; if (calcExpr === "Error") calcExpr = ""; }
+        else { calcExpr += v; calcScreen.value = calcExpr; }
+      });
+    });
+    calcToggleBtn.addEventListener("click", () => calcBox.classList.toggle("hidden"));
+    calcCloseBtn.addEventListener("click", () => calcBox.classList.add("hidden"));
+
+    // Webcam + Audio capture
+    function stopMedia() {
+      if (micRafId) { cancelAnimationFrame(micRafId); micRafId = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      micFill.style.width = "0%";
+      camBox.classList.add("hidden");
+    }
+
+    camToggleBtn.addEventListener("click", async () => {
+      if (!camBox.classList.contains("hidden")) { stopMedia(); return; }
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("No media API");
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          micStatus.textContent = "ON";
+        } catch (_) {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          micStatus.textContent = "N/A";
+        }
+        camVideo.srcObject = mediaStream;
+        camBox.classList.remove("hidden");
+
+        if (mediaStream.getAudioTracks().length > 0 && (window.AudioContext || window.webkitAudioContext)) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          const source = audioCtx.createMediaStreamSource(mediaStream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          const tick = () => {
+            if (!audioCtx) return;
+            analyser.getByteFrequencyData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+            const pct = Math.min(100, Math.round((sum / dataArr.length) * 1.4));
+            micFill.style.width = pct + "%";
+            micFill.style.background = pct > 75 ? "#f59e0b" : "#34d399";
+            micRafId = requestAnimationFrame(tick);
+          };
+          tick();
+        }
+      } catch (e) {
+        showToast("Camera/mic blocked here—export the HTML and allow access in Chrome or SEB.");
+      }
+    });
+    camCloseBtn.addEventListener("click", stopMedia);
+
+    // Proctor Locks
+    document.addEventListener("contextmenu", (e) => {
+      if (examActive && !submitted) { e.preventDefault(); showToast("Right-click disabled during proctored exam."); }
+    });
+    document.addEventListener("copy", (e) => {
+      if (examActive && !submitted) { e.preventDefault(); showToast("Copying disabled during proctored exam."); }
+    });
+
+    prevBtn.addEventListener("click", () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); renderNav(); } });
+    nextBtn.addEventListener("click", () => { if (currentIndex < activeQuestions.length - 1) { currentIndex++; renderQuestion(); renderNav(); } });
+    clearBtn.addEventListener("click", () => { userAnswers[currentIndex] = null; renderQuestion(); renderNav(); });
+    flagBtn.addEventListener("click", () => { flagged[currentIndex] = !flagged[currentIndex]; renderQuestion(); renderNav(); });
+    toggleTimerBtn.addEventListener("click", () => { timerPaused = !timerPaused; toggleTimerBtn.textContent = timerPaused ? "Resume" : "Pause"; });
+
+    submitExamBtn.addEventListener("click", () => {
+      const answered = userAnswers.filter(a => a !== null).length;
+      const unanswered = activeQuestions.length - answered;
+      modalSummary.textContent = unanswered > 0
+        ? `You have answered ${answered} of ${activeQuestions.length} questions (${unanswered} unanswered). Unanswered items count as incorrect.`
+        : `All ${activeQuestions.length} questions answered. Submit and grade your paper?`;
+      submitModal.classList.remove("hidden");
+    });
+    cancelSubmitBtn.addEventListener("click", () => submitModal.classList.add("hidden"));
+    confirmSubmitBtn.addEventListener("click", gradeExam);
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = b.dataset.filter === activeFilter ? "filter-btn active" : "filter-btn";
+        });
+        renderReviewList();
+      });
+    });
+
+    fullscreenBtn.addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+          fullscreenBtn.textContent = "Exit Fullscreen";
+        } else {
+          await document.exitFullscreen();
+          fullscreenBtn.textContent = "Fullscreen";
+        }
+      } catch (err) {
+        showToast("Click 'Export App (.html)' to open in full screen or Safe Exam Browser.");
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && examActive && !submitted) {
+        proctorSwitches++;
+        proctorWarningsEl.textContent = String(proctorSwitches);
+        showToast(`Proctor notice: tab switch #${proctorSwitches} recorded.`);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!examActive || submitted || !submitModal.classList.contains("hidden")) return;
+      if ((e.ctrlKey || e.metaKey) && ["c", "v", "u"].includes(e.key.toLowerCase())) { e.preventDefault(); return; }
+      const key = e.key.toUpperCase();
+      if (key === "ARROWLEFT" && currentIndex > 0) { currentIndex--; renderQuestion(); renderNav(); }
+      else if (key === "ARROWRIGHT" && currentIndex < activeQuestions.length - 1) { currentIndex++; renderQuestion(); renderNav(); }
+      else if (key === "F") { flagged[currentIndex] = !flagged[currentIndex]; renderQuestion(); renderNav(); }
+      else if (["A", "B", "C", "D"].includes(key)) { userAnswers[currentIndex] = ["A", "B", "C", "D"].indexOf(key); renderQuestion(); renderNav(); }
+    });
+
+    function sendResultToSheet(payload) {
+      if (!GOOGLE_SHEET_WEBHOOK) return;
+      try {
+        fetch(GOOGLE_SHEET_WEBHOOK, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).then(() => {
+          showToast("Result submitted to your examiner's sheet.");
+        }).catch(() => {
+          showToast("Graded locally (offline — result could not be sent).");
+        });
+      } catch (_) {}
+    }
+
+    (function initCandidateName() {
+      const nameInput = document.getElementById("candidateNameInput");
+      if (!nameInput) return;
+      const params = new URLSearchParams(window.location.search);
+      const qName = params.get("name");
+      if (qName) {
+        nameInput.value = qName.trim();
+        try { localStorage.setItem(STORAGE_NAME_KEY, nameInput.value); } catch (_) {}
+      } else {
+        try { nameInput.value = localStorage.getItem(STORAGE_NAME_KEY) || ""; } catch (_) {}
+      }
+      nameInput.addEventListener("input", () => {
+        try { localStorage.setItem(STORAGE_NAME_KEY, nameInput.value.trim()); } catch (_) {}
+      });
+    })();
+
+    loadStorage();
+  </script>
+</body>
+</html>
