@@ -23,7 +23,7 @@
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">DP</div>
         <div class="leading-tight">
-          <div class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900">DigiProctor — Paper 2</div>
+          <div class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900">DigiProctor</div>
           <p id="header-subtitle" class="text-[11px] text-slate-500">Connecting to secure exam server...</p>
         </div>
       </div>
@@ -265,9 +265,12 @@
         <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="q-counter-pill" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Question 1</span>
-            <span id="q-topic-pill" class="text-xs font-medium text-slate-500 font-mono">ID: —</span>
+            <span id="q-topic-pill" class="hidden"></span>
           </div>
-          <span id="q-marks-pill" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold">1 Mark</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleCalculator()" class="px-3 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-xs font-bold hover:bg-orange-100 transition-colors">🧮 Calculator</button>
+            <span id="q-marks-pill" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold">1 Mark</span>
+          </div>
         </div>
 
         <div class="p-6 sm:p-8 flex-1">
@@ -353,6 +356,42 @@
       <div class="mt-6 flex justify-end gap-2.5">
         <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">Return</button>
         <button onclick="finalizeExam('submitted')" class="px-5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 shadow-sm">Yes, Submit Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILT-IN CALCULATOR (stays inside exam window — no blur violation) -->
+  <div id="calc-modal" class="hidden no-print fixed bottom-6 left-6 z-50 w-72 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="px-4 py-2.5 bg-orange-600 text-white flex items-center justify-between">
+      <span class="text-xs font-extrabold tracking-wide">Calculator</span>
+      <button type="button" onclick="toggleCalculator()" class="text-white/90 hover:text-white text-sm font-bold leading-none px-1">✕</button>
+    </div>
+    <div class="p-3.5 space-y-2.5">
+      <div id="calc-display" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-right font-mono text-xl font-bold text-slate-900 overflow-x-auto whitespace-nowrap">0</div>
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-bold">
+        <button type="button" onclick="calcClear()" class="py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">C</button>
+        <button type="button" onclick="calcBack()" class="py-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">⌫</button>
+        <button type="button" onclick="calcInput('%')" class="py-2.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100">%</button>
+        <button type="button" onclick="calcInput('/')" class="py-2.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100">÷</button>
+
+        <button type="button" onclick="calcInput('7')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">7</button>
+        <button type="button" onclick="calcInput('8')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">8</button>
+        <button type="button" onclick="calcInput('9')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">9</button>
+        <button type="button" onclick="calcInput('*')" class="py-2.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100">×</button>
+
+        <button type="button" onclick="calcInput('4')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">4</button>
+        <button type="button" onclick="calcInput('5')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">5</button>
+        <button type="button" onclick="calcInput('6')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">6</button>
+        <button type="button" onclick="calcInput('-')" class="py-2.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100">−</button>
+
+        <button type="button" onclick="calcInput('1')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">1</button>
+        <button type="button" onclick="calcInput('2')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">2</button>
+        <button type="button" onclick="calcInput('3')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">3</button>
+        <button type="button" onclick="calcInput('+')" class="py-2.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100">+</button>
+
+        <button type="button" onclick="calcInput('0')" class="col-span-2 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">0</button>
+        <button type="button" onclick="calcInput('.')" class="py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-slate-50">.</button>
+        <button type="button" onclick="calcEquals()" class="py-2.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700">=</button>
       </div>
     </div>
   </div>
@@ -497,7 +536,7 @@
         PROCTOR_CONFIG.maxWarnings = data.maxWarnings || 5;
         secondsLeft = (data.durationMins || 120) * 60;
 
-        document.getElementById('header-subtitle').textContent = 'Paper 2 • Secure Proctored Session';
+        document.getElementById('header-subtitle').textContent = 'Proctored Session';
         document.getElementById('rules-max-warn').textContent = PROCTOR_CONFIG.maxWarnings;
         document.getElementById('ready-qcount').textContent = `${activeQuestions.length} MCQs`;
         document.getElementById('ready-maxwarn').textContent = String(PROCTOR_CONFIG.maxWarnings);
@@ -1028,7 +1067,7 @@
       const q = activeQuestions[currentIndex];
       const total = activeQuestions.length;
       document.getElementById('q-counter-pill').textContent = `Question ${currentIndex + 1} of ${total}`;
-      document.getElementById('q-topic-pill').textContent = `ID: ${q.id || '—'}`;
+      // Item ID intentionally hidden from candidate view
       document.getElementById('q-marks-pill').textContent = `${q.marks} Mark${q.marks > 1 ? 's' : ''}`;
       document.getElementById('q-text').textContent = q.question;
       document.getElementById('top-progress-bar').style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
@@ -1135,6 +1174,43 @@
       });
 
       showScreen('submitted');
+    }
+
+
+    // Built-in safe calculator
+    let calcExpr = '';
+    function toggleCalculator() {
+      document.getElementById('calc-modal').classList.toggle('hidden');
+    }
+    function updateCalcDisplay(val) {
+      document.getElementById('calc-display').textContent = val || '0';
+    }
+    function calcClear() { calcExpr = ''; updateCalcDisplay('0'); }
+    function calcBack() { calcExpr = calcExpr.slice(0, -1); updateCalcDisplay(calcExpr || '0'); }
+    function calcInput(ch) {
+      if (ch === '%') {
+        if (!calcExpr) return;
+        calcEquals();
+        const n = Number(calcExpr);
+        if (isFinite(n)) { calcExpr = String(Number((n / 100).toPrecision(12))); updateCalcDisplay(calcExpr); }
+        return;
+      }
+      if (calcExpr === 'Error') calcExpr = '';
+      calcExpr += ch;
+      updateCalcDisplay(calcExpr.replace(/\*/g, '×').replace(/\//g, '÷'));
+    }
+    function calcEquals() {
+      if (!calcExpr || !/^[0-9.+\-*/()\s]+$/.test(calcExpr)) {
+        calcExpr = 'Error'; updateCalcDisplay('Error'); return;
+      }
+      try {
+        const res = Function('"use strict"; return (' + calcExpr + ')')();
+        if (typeof res !== 'number' || !isFinite(res)) throw new Error('bad');
+        calcExpr = String(Number(res.toPrecision(12)));
+        updateCalcDisplay(calcExpr);
+      } catch {
+        calcExpr = 'Error'; updateCalcDisplay('Error');
+      }
     }
 
     fetchLiveExam();
