@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NCK Paper 2 — Proctored Simulation Portal</title>
+  <title>DigiProctor — NCK Paper 2 Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .mirror-video { transform: scaleX(-1); }
@@ -21,29 +21,30 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">NCK</div>
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">DP</div>
         <div class="leading-tight">
-          <div class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900">NCK Paper 2 Simulation Portal</div>
-          <p id="header-subtitle" class="text-[11px] text-slate-500">Connecting to private NCK bank...</p>
+          <div class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900">DigiProctor — Paper 2</div>
+          <p id="header-subtitle" class="text-[11px] text-slate-500">Connecting to secure exam server...</p>
         </div>
       </div>
 
-      <div id="exam-top-status" class="hidden flex items-center gap-3 sm:gap-5">
-        <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+      <div id="header-timer-wrap" class="hidden flex items-center gap-3 sm:gap-5">
+        <div id="header-proctor-badge" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-500 rec-dot"></span>
           <span>Proctoring Active</span>
         </div>
         <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white font-mono text-xs sm:text-sm font-bold shadow-sm">
+          <span class="text-[10px] uppercase text-slate-300 hidden sm:inline">Time</span>
           <span id="countdown-timer">120:00</span>
         </div>
         <div class="hidden sm:block text-right leading-tight">
-          <div id="header-candidate-name" class="text-xs font-bold text-slate-800">Candidate</div>
-          <div id="header-candidate-id" class="text-[10px] text-slate-500 font-mono">ID</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Invitation / Index</div>
+          <div id="header-candidate-id" class="text-xs font-bold text-slate-800 font-mono">—</div>
         </div>
       </div>
     </div>
     <div id="top-progress-wrap" class="hidden h-1 w-full bg-slate-100">
-      <div id="top-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 2%;"></div>
+      <div id="top-progress-bar" class="h-full bg-orange-600 transition-all duration-300" style="width: 2%;"></div>
     </div>
   </header>
 
@@ -58,7 +59,7 @@
     <span class="text-xl leading-none">⚠️</span>
     <div class="flex-1 min-w-0">
       <div id="warn-banner-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Warning</div>
-      <div id="warn-banner-msg" class="text-xs text-red-50 mt-0.5">Violation detected — screenshot sent.</div>
+      <div id="warn-banner-msg" class="text-xs text-red-50 mt-0.5">Violation detected — screenshot saved.</div>
     </div>
   </div>
 
@@ -66,111 +67,205 @@
   <div id="loading-overlay" class="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 text-center">
       <div class="relative w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-        <div class="w-16 h-16 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin"></div>
+        <div class="w-16 h-16 rounded-full border-4 border-slate-200 border-t-orange-600 animate-spin"></div>
         <span id="loading-icon" class="absolute text-xl">📡</span>
       </div>
-      <h3 id="loading-title" class="text-lg font-extrabold text-slate-900">Loading NCK Simulation...</h3>
-      <p id="loading-msg" class="text-sm text-slate-600 mt-2">Connecting securely to pull your configured simulation paper.</p>
+      <h3 id="loading-title" class="text-lg font-extrabold text-slate-900">Connecting to DigiProctor...</h3>
+      <p id="loading-msg" class="text-sm text-slate-600 mt-2">Loading your scheduled examination session.</p>
       <div id="loading-retry-box" class="hidden mt-4 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-        Trying to reconnect in <span id="loading-countdown" class="font-mono font-extrabold text-blue-700 text-sm">15s</span>
+        Trying to reconnect in <span id="loading-countdown" class="font-mono font-extrabold text-orange-600 text-sm">15s</span>
         <div id="loading-attempt-label" class="text-[10px] text-slate-400 mt-0.5">Attempt 1 • Schedule: 15s → 30s → 1m → 5m</div>
       </div>
-      <button id="loading-retry-btn" onclick="retryActiveConnection()" class="hidden mt-5 w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-sm">Reconnect Now</button>
+      <button id="loading-retry-btn" onclick="retryActiveConnection()" class="hidden mt-5 w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-bold hover:bg-orange-700 shadow-sm">Reconnect Now</button>
     </div>
   </div>
-
-  <!-- VIEW 1: SETUP -->
-  <main id="screen-setup" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold mb-4">
-          <span id="setup-subject-icon">📝</span>
-          <span id="setup-subject-badge">Live Exam</span>
+  <!-- PAGE 1: TEST INVITATION / INDEX NUMBER -->
+  <main id="screen-invite" class="hidden flex-1 max-w-lg w-full mx-auto px-4 py-12 sm:py-16 flex items-center">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 w-full">
+      <div class="space-y-4">
+        <div>
+          <label for="input-invite" class="block text-sm font-bold text-slate-800 mb-2">Test Invitation Code / Index Number</label>
+          <input type="text" id="input-invite" placeholder="" autocomplete="off"
+            onkeydown="if(event.key==='Enter') verifyInvitation();"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-mono tracking-wide focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white">
         </div>
-
-        <h1 id="setup-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">NCK Paper 2 Exam Simulation</h1>
-        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-          Enter your details below, enable your camera and microphone, and start when ready. Your answers are graded securely after submission.
-        </p>
-
-        <div class="grid grid-cols-3 gap-3 my-6">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div class="text-[10px] font-bold uppercase text-slate-500">Questions</div>
-            <div id="spec-qcount" class="text-lg font-extrabold text-slate-900 mt-0.5">—</div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div class="text-[10px] font-bold uppercase text-slate-500">Total Marks</div>
-            <div id="spec-marks" class="text-lg font-extrabold text-emerald-700 mt-0.5">—</div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div class="text-[10px] font-bold uppercase text-slate-500">Duration</div>
-            <div id="spec-duration" class="text-lg font-extrabold text-slate-900 mt-0.5">—</div>
-          </div>
-        </div>
-
-        <div class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="input-name" class="block text-xs font-bold text-slate-700 mb-1.5">Candidate Full Name</label>
-              <input type="text" id="input-name" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-            </div>
-            <div>
-              <label for="input-id" class="block text-xs font-bold text-slate-700 mb-1.5">Assessment / Index No.</label>
-              <input type="text" id="input-id" placeholder="e.g. NCK-2026-01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-            </div>
-          </div>
-          <button onclick="startExam()" id="btn-start-exam" class="w-full py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all shadow-md flex items-center justify-center gap-2">
-            <span>Start Proctored Simulation</span>
-          </button>
-          <p id="start-gate-note" class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
-            🔒 Camera &amp; microphone must be active before the exam can open. Recording starts automatically.
-          </p>
-        </div>
+        <button onclick="verifyInvitation()" id="btn-verify-invite" class="w-full py-3 rounded-xl bg-orange-600 text-white font-bold text-sm hover:bg-orange-700 transition-all shadow-sm">
+          Next
+        </button>
+        <p id="invite-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
       </div>
 
-      <!-- SYSTEM CHECK -->
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-1">Proctor System Check</h2>
-        <p class="text-xs text-slate-500 mb-4">Active monitoring checks for leaving the screen, talking, head turns, and lip movement. Warning screenshots are saved privately to your Drive.</p>
-        <div class="relative aspect-video w-full rounded-xl bg-slate-900 overflow-hidden border border-slate-300 flex items-center justify-center mb-4">
-          <video id="setup-video" autoplay muted playsinline class="w-full h-full object-cover mirror-video hidden"></video>
-          <div id="setup-video-placeholder" class="text-center px-4">
-            <p id="setup-cam-status" class="text-xs text-slate-300 font-medium">Camera &amp; Mic Not Enabled</p>
-          </div>
-          <div id="setup-live-badge" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[10px] font-bold flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-white rec-dot"></span> LIVE
-          </div>
+      <!-- Verified schedule box -->
+      <div id="invite-verified-box" class="hidden mt-6 rounded-xl border border-orange-200 bg-orange-50 p-4 space-y-3">
+        <div class="bg-white rounded-lg border border-orange-100 p-3.5 text-sm space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Invitation / Index No.:</span><strong id="ver-id" class="font-mono text-slate-900">—</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Examination:</span><strong id="ver-paper" class="text-slate-900">Paper 2</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Start Time:</span><strong id="ver-start-time" class="text-orange-600 font-mono">—</strong></div>
         </div>
-        <div class="mb-4">
-          <div class="flex justify-between items-center text-[11px] font-semibold text-slate-600 mb-1">
-            <span>Microphone Level</span>
-            <span id="setup-mic-label" class="text-slate-400">Standby</span>
-          </div>
-          <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-            <div id="setup-audio-bar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
-          </div>
-        </div>
-        <button onclick="enableProctorMedia()" id="btn-enable-media" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm">
-          Enable Camera &amp; Mic
+        <button onclick="goToSystemCheck()" class="w-full py-3 rounded-xl bg-orange-600 text-white font-bold text-sm hover:bg-orange-700 shadow-sm">
+          Next
         </button>
-        <ul class="mt-4 space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
-          <li class="flex items-center gap-2"><span id="chk-cam" class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">–</span> Webcam feed connected</li>
-          <li class="flex items-center gap-2"><span id="chk-mic" class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">–</span> Microphone level active</li>
-          <li class="flex items-center gap-2"><span id="chk-ai" class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">–</span> <span id="chk-ai-label">AI Face &amp; Lip Monitor standby</span></li>
-        </ul>
       </div>
     </div>
   </main>
 
-  <!-- VIEW 2: EXAM -->
+  <!-- PAGE 2: VIDEO, AUDIO & AI SYSTEM CHECK -->
+  <main id="screen-check" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <div class="flex items-center justify-end mb-4">
+        <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200 text-xs font-mono font-bold" id="check-id-pill">ID</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div class="md:col-span-7">
+          <div class="relative aspect-video w-full rounded-xl bg-slate-900 overflow-hidden border border-slate-300 flex items-center justify-center">
+            <video id="setup-video" autoplay muted playsinline class="w-full h-full object-cover mirror-video hidden"></video>
+            <div id="setup-video-placeholder" class="text-center px-4">
+              <div class="text-3xl mb-2">🎥</div>
+              <p id="setup-cam-status" class="text-xs text-slate-300 font-medium">Camera &amp; Microphone Not Enabled</p>
+            </div>
+            <div id="setup-live-badge" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[10px] font-bold flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-white rec-dot"></span> LIVE
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex justify-between items-center text-[11px] font-semibold text-slate-600 mb-1">
+              <span>Microphone Level</span>
+              <span id="setup-mic-label" class="text-slate-400">Standby</span>
+            </div>
+            <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div id="setup-audio-bar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 space-y-4">
+          <button onclick="enableProctorMedia()" id="btn-enable-media" class="w-full py-3 rounded-xl bg-orange-600 text-white text-sm font-bold hover:bg-orange-700 transition-colors shadow-sm">
+            Enable Camera &amp; Mic
+          </button>
+
+          <ul class="space-y-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <li class="flex items-center gap-2.5"><span id="chk-cam" class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">–</span> Webcam feed connected</li>
+            <li class="flex items-center gap-2.5"><span id="chk-mic" class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">–</span> Microphone level active</li>
+            <li class="flex items-center gap-2.5"><span id="chk-ai" class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">–</span> <span id="chk-ai-label">AI Face &amp; Lip Monitor standby</span></li>
+          </ul>
+
+          <button onclick="goToRules()" id="btn-to-rules" disabled class="w-full py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition-all">
+            Next
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE 3: EXAMINATION RULES & REGULATIONS (TIMER STARTS IMMEDIATELY) -->
+  <main id="screen-rules" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 bg-orange-600 text-white flex items-center justify-between gap-3">
+        <h1 class="text-lg sm:text-xl font-extrabold">Examination Rules &amp; Regulations</h1>
+        <div class="px-3 py-1 rounded-lg bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-white rec-dot"></span> Timer Running
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6 text-sm text-slate-700 leading-relaxed max-h-[58vh] overflow-y-auto">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-amber-950 font-medium">
+          Your official examination timer is <strong>already counting down</strong> at the top of this screen. Read all rules carefully and proceed promptly.
+        </div>
+
+        <section>
+          <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-2">1. Candidate Identity &amp; Workspace</h2>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>You must sit this examination <strong>alone</strong> in a quiet, well-lit, enclosed room free from distractions or background voices.</li>
+            <li>Clear your desk completely. Textbooks, revision notes, printed sheets, extra monitors, calculators (unless authorized), smartwatches, earbuds/headphones, and mobile phones are <strong>strictly prohibited</strong>.</li>
+            <li>Your face and upper shoulders must remain clearly centered inside the webcam frame at all times. Avoid wearing caps, sunglasses, or masks that obscure facial landmarks.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-2">2. Automated Proctoring &amp; Recording</h2>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Throughout the entire session, your <strong>webcam video, microphone audio, screen activity, and AI face/lip movements</strong> are actively monitored and recorded.</li>
+            <li>Whenever a suspected violation occurs, the system automatically captures a <strong>timestamped, watermarked evidence screenshot</strong> and logs it to the private examination audit trail.</li>
+            <li>Turning off your camera, muting your microphone, covering the lens, or disconnecting media devices will immediately pause the exam and log a monitoring interruption warning.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-2">3. Strictly Prohibited Malpractices</h2>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Switching tabs, minimizing the browser, or exiting fullscreen</strong> to access search engines, PDFs, messaging apps, or any external resource.</li>
+            <li><strong>Communicating with another person</strong> in the room, by phone, or reading questions aloud—sustained voice detection and repeated lip/mouth movement trigger warnings.</li>
+            <li><strong>Allowing a second face into the camera frame</strong> or having another person assist, gesture, or prompt answers off-camera.</li>
+            <li><strong>Looking away repeatedly</strong> from the screen (head turns / glancing down at hidden notes or devices).</li>
+            <li><strong>Copying, photographing, screen-recording, or sharing</strong> examination questions during or after the session.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-2">4. Warnings, Auto-Submission &amp; Grading Integrity</h2>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Each confirmed rule breach issues a live warning strike. Reaching the maximum limit of <strong><span id="rules-max-warn">5</span> warnings</strong> will <strong>automatically end and submit</strong> your examination immediately.</li>
+            <li>If your internet briefly drops, your answers remain safely on screen while the portal reconnects automatically (`15s → 30s → 1m → 5m`).</li>
+            <li>Upon submission, you will receive a <strong>submission confirmation only</strong>. Scores and results are moderated and verified privately before release.</li>
+            <li>Any attempt to tamper with, bypass, or manipulate the proctoring portal constitutes examination malpractice and may result in cancellation of your attempt.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="px-6 sm:px-8 py-5 bg-slate-50 border-t border-slate-200 space-y-4">
+        <label class="flex items-start gap-3 cursor-pointer select-none">
+          <input type="checkbox" id="chk-agree-rules" onchange="toggleAgreeRules()" class="mt-1 w-4 h-4 rounded border-slate-300 accent-orange-600 text-orange-600 focus:ring-orange-500">
+          <span class="text-xs sm:text-sm font-bold text-slate-800">
+            Do you agree to the above rules and regulations? I confirm I will abide by all examination integrity requirements and consent to active video, audio, and AI monitoring.
+          </span>
+        </label>
+        <div class="flex justify-end">
+          <button onclick="goToReady()" id="btn-to-ready" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition-all">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE 4: START TEST GATE -->
+  <main id="screen-ready" class="hidden flex-1 max-w-xl w-full mx-auto px-4 py-14 flex items-center justify-center">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center w-full">
+      <h1 class="text-2xl font-extrabold text-slate-900">Paper 2</h1>
+
+
+      <div class="grid grid-cols-3 gap-3 my-6 text-left">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Paper</div>
+          <div id="ready-paper" class="text-sm font-extrabold text-slate-900 mt-0.5">Paper 2</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Questions</div>
+          <div id="ready-qcount" class="text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-[10px] font-bold uppercase text-slate-500">Max Strikes</div>
+          <div id="ready-maxwarn" class="text-sm font-extrabold text-red-700 mt-0.5">5</div>
+        </div>
+      </div>
+
+      <button onclick="startExam()" class="w-full py-4 rounded-xl bg-orange-600 text-white font-extrabold text-base hover:bg-orange-700 transition-all shadow-md">
+        Start Test
+      </button>
+      
+    </div>
+  </main>
+
+  <!-- VIEW 5: EXAM -->
   <main id="screen-exam" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <section class="lg:col-span-8 xl:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[520px]">
         <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="q-counter-pill" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Question 1</span>
-            <span id="q-section-pill" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">Domain</span>
-            <span id="q-topic-pill" class="text-xs font-medium text-slate-500">Item ID: —</span>
+            <span id="q-topic-pill" class="text-xs font-medium text-slate-500 font-mono">ID: —</span>
           </div>
           <span id="q-marks-pill" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold">1 Mark</span>
         </div>
@@ -187,8 +282,8 @@
             <button onclick="clearSelection()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs sm:text-sm font-semibold hover:bg-red-50 hover:text-red-700">✕ Clear</button>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold hover:bg-blue-700 shadow-sm">Save &amp; Next →</button>
-            <button onclick="openSubmitModal()" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 shadow-sm">Submit Exam</button>
+            <button onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 shadow-sm">Next</button>
+            <button onclick="openSubmitModal()" class="px-5 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 shadow-sm">Submit Test</button>
           </div>
         </div>
       </section>
@@ -229,18 +324,17 @@
     </div>
   </main>
 
-  <!-- VIEW 3: SUBMISSION CONFIRMATION ONLY (NO SCORE / NO REVIEW) -->
+  <!-- SUBMISSION CONFIRMATION ONLY -->
   <main id="screen-submitted" class="hidden flex-1 max-w-xl w-full mx-auto px-4 py-14 flex items-center justify-center">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center w-full">
       <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mb-4">✅</div>
       <h1 class="text-2xl font-extrabold text-slate-900">Your test was submitted successfully</h1>
       <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-        Your simulation responses have been saved privately to your Google Sheet for grading and domain review.
+        Your responses have been saved securely for moderation and grading. Results will be communicated separately.
       </p>
       <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-2 text-left">
-        <div class="flex justify-between"><span class="text-slate-500">Candidate:</span><strong id="sub-name">—</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Index No.:</span><strong id="sub-id" class="font-mono">—</strong></div>
-        <div class="flex justify-between"><span class="text-slate-500">Subject:</span><strong id="sub-subject">—</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Invitation / Index No.:</span><strong id="sub-id" class="font-mono">—</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Examination:</span><strong id="sub-subject">Paper 2</strong></div>
         <div class="flex justify-between"><span class="text-slate-500">Questions Answered:</span><strong id="sub-answered">—</strong></div>
         <div class="flex justify-between"><span class="text-slate-500">Submitted At:</span><strong id="sub-time" class="font-mono">—</strong></div>
         <div class="flex justify-between"><span class="text-slate-500">Sync Status:</span><strong id="sub-sync" class="text-emerald-700">Sending...</strong></div>
@@ -253,12 +347,12 @@
   <!-- SUBMIT MODAL -->
   <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <h3 class="text-lg font-extrabold text-slate-900">Submit Exam?</h3>
+      <h3 class="text-lg font-extrabold text-slate-900">Submit Test?</h3>
       <p class="text-sm text-slate-600 mt-2">You have answered <strong id="modal-ans-count">0</strong> out of <strong id="modal-total-count">0</strong> questions.</p>
       <div id="modal-flagged-note" class="hidden mt-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">You still have flagged questions to review.</div>
       <div class="mt-6 flex justify-end gap-2.5">
         <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">Return</button>
-        <button onclick="finalizeExam('submitted')" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 shadow-sm">Yes, Submit Test</button>
+        <button onclick="finalizeExam('submitted')" class="px-5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-bold hover:bg-orange-700 shadow-sm">Yes, Submit Test</button>
       </div>
     </div>
   </div>
@@ -276,15 +370,17 @@
       headPitchThreshold: 0.26,
       lipOpenThreshold: 0.055,
       lipMoveCountThreshold: 3,
-      reconnectDelaysSec: [15, 30, 60, 300] // 15s -> 30s -> 1m -> 5m
+      reconnectDelaysSec: [15, 30, 60, 300]
     };
 
     let examConfig = null;
     let activeQuestions = [];
+    let verifiedCandidate = null;
     let currentIndex = 0;
     let userAnswers = {};
     let flaggedIds = new Set();
     let timerInterval = null;
+    let timerStarted = false;
     let secondsLeft = 120 * 60;
 
     let mediaStream = null, audioContext = null, analyser = null, dataArray = null;
@@ -299,9 +395,9 @@
     let aiInterval = null, faceLandmarker = null, aiReady = false, aiLoadAttempted = false;
     let absentFaceCount = 0, lipOpenTimestamps = [], lastLipStateOpen = false;
 
-    let overlayMode = 'load_exam'; // 'load_exam' | 'media_lost'
+    let overlayMode = 'load_exam';
     let reconnectAttempt = 0, reconnectTimer = null, reconnectSecLeft = 0;
-    let webhookQueue = [], webhookRetryAttempt = 0, webhookRetryTimer = null, sentCount = 0;
+    let webhookQueue = [], webhookRetryAttempt = 0, webhookRetryTimer = null;
 
     function formatCountdown(sec) {
       if (sec >= 60) {
@@ -320,11 +416,16 @@
       window._toastT = setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
+    function updateStepper() {}
+
     function showScreen(name) {
-      document.getElementById('screen-setup').classList.toggle('hidden', name !== 'setup');
-      document.getElementById('screen-exam').classList.toggle('hidden', name !== 'exam');
-      document.getElementById('screen-submitted').classList.toggle('hidden', name !== 'submitted');
-      document.getElementById('exam-top-status').classList.toggle('hidden', name !== 'exam');
+      ['invite', 'check', 'rules', 'ready', 'exam', 'submitted'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+      });
+      const stepMap = { invite: 1, check: 2, rules: 3, ready: 4 };
+      updateStepper(stepMap[name] || 0);
+      document.getElementById('header-timer-wrap').classList.toggle('hidden', !timerStarted || name === 'submitted' || name === 'invite');
+      document.getElementById('header-proctor-badge').classList.toggle('hidden', name !== 'exam');
       document.getElementById('top-progress-wrap').classList.toggle('hidden', name !== 'exam');
     }
 
@@ -371,53 +472,96 @@
     }
 
     async function retryActiveConnection() {
-      if (overlayMode === 'load_exam') {
-        await fetchLiveExam();
-      } else {
-        await resumeMonitoring();
-      }
+      if (overlayMode === 'load_exam') await fetchLiveExam();
+      else await resumeMonitoring();
     }
 
     async function fetchLiveExam() {
-      if (!PROCTOR_CONFIG.webhookUrl || PROCTOR_CONFIG.webhookUrl.indexOf('PASTE_YOUR_NCK_EXEC_URL_HERE') !== -1) {
-        showLoadingOverlay('load_exam', 'Paste Your NCK Web App URL', 'Open nck_student_level3.html, replace PASTE_YOUR_NCK_EXEC_URL_HERE with your new NCK Apps Script /exec URL, then reload.', false);
-        return;
-      }
-      showLoadingOverlay('load_exam', 'Loading NCK Simulation...', 'Connecting securely to pull your configured simulation paper.', false);
+      showLoadingOverlay('load_exam', 'Connecting to DigiProctor...', 'Checking scheduled Paper 2 session availability.', false);
       try {
         const res = await fetch(`${PROCTOR_CONFIG.webhookUrl}?action=exam&_t=${Date.now()}`);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Server error');
 
         if (!data.examOpen) {
-          showLoadingOverlay('load_exam', 'Exam Currently Closed', data.message || 'Set ExamOpen = TRUE in your NCK Settings tab to start.', true);
+          showLoadingOverlay('load_exam', 'Session Closed', data.message || 'Please wait for the administrator to open the session.', true);
           return;
         }
         if (!Array.isArray(data.questions) || data.questions.length === 0) {
-          showLoadingOverlay('load_exam', 'No Questions Available', 'Check your DomainFilter or QuestionBank tab in the NCK Sheet.', true);
+          showLoadingOverlay('load_exam', 'No Questions Available', 'Check your QuestionBank or DomainFilter in the Google Sheet.', true);
           return;
         }
 
         examConfig = data;
         activeQuestions = data.questions;
         PROCTOR_CONFIG.maxWarnings = data.maxWarnings || 5;
+        secondsLeft = (data.durationMins || 120) * 60;
 
-        document.getElementById('header-subtitle').textContent = `${data.subjectName} • Proctored Practice`;
-        document.getElementById('setup-subject-icon').textContent = data.subjectIcon || '📝';
-        document.getElementById('setup-subject-badge').textContent = `${data.subjectName} • Live Now`;
-        document.getElementById('setup-title').textContent = `${data.subjectName}`;
-        document.getElementById('spec-qcount').textContent = `${activeQuestions.length} MCQs`;
-        document.getElementById('spec-marks').textContent = `${data.totalMarks} Marks`;
-        document.getElementById('spec-duration').textContent = `${data.durationMins} Mins`;
+        document.getElementById('header-subtitle').textContent = 'Paper 2 • Secure Proctored Session';
+        document.getElementById('rules-max-warn').textContent = PROCTOR_CONFIG.maxWarnings;
+        document.getElementById('ready-qcount').textContent = `${activeQuestions.length} MCQs`;
+        document.getElementById('ready-maxwarn').textContent = String(PROCTOR_CONFIG.maxWarnings);
         updateWarningPill();
 
         hideLoadingOverlay();
-        showScreen('setup');
-      } catch (err) {
+        showScreen('invite');
+      } catch {
         showLoadingOverlay('load_exam', 'Connection Interrupted', 'Could not reach the exam server. Retrying automatically...', true);
       }
     }
 
+    // PAGE 1: Verify Invitation / Index Number against Google Sheet Candidates tab
+    async function verifyInvitation() {
+      const input = document.getElementById('input-invite');
+      const errEl = document.getElementById('invite-error');
+      const box = document.getElementById('invite-verified-box');
+      const btn = document.getElementById('btn-verify-invite');
+      const id = input.value.trim();
+
+      errEl.classList.add('hidden');
+      box.classList.add('hidden');
+
+      if (!id) {
+        errEl.textContent = 'Please enter your Test Invitation or Index Number.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const res = await fetch(`${PROCTOR_CONFIG.webhookUrl}?action=verify&id=${encodeURIComponent(id)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok || !data.valid) {
+          errEl.textContent = data.message || 'Invitation / Index Number not recognized.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        verifiedCandidate = data;
+        document.getElementById('ver-id').textContent = data.invitationNo;
+        document.getElementById('ver-paper').textContent = data.paper || 'Paper 2';
+        document.getElementById('ver-start-time').textContent = data.startTime || (examConfig && examConfig.startTime) || 'Open Now';
+        document.getElementById('header-candidate-id').textContent = data.invitationNo;
+        document.getElementById('check-id-pill').textContent = data.invitationNo;
+        document.getElementById('ready-paper').textContent = data.paper || 'Paper 2';
+        box.classList.remove('hidden');
+      } catch {
+        errEl.textContent = 'Could not verify right now. Check your internet connection and try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Next';
+      }
+    }
+
+    function goToSystemCheck() {
+      if (!verifiedCandidate) return;
+      showScreen('check');
+      updateCheckContinueBtn();
+    }
+
+    // PAGE 2: Hardware & AI check
     function hasLiveMedia() {
       if (!mediaStream) return false;
       const v = mediaStream.getVideoTracks()[0];
@@ -425,15 +569,15 @@
       return Boolean(v && a && v.readyState === 'live' && a.readyState === 'live' && v.enabled && a.enabled);
     }
 
-    function updateStartGateUI() {
-      const note = document.getElementById('start-gate-note');
-      if (!note) return;
+    function updateCheckContinueBtn() {
+      const btn = document.getElementById('btn-to-rules');
+      if (!btn) return;
       if (hasLiveMedia()) {
-        note.textContent = '✓ Camera & microphone verified. Recording and active monitoring will start automatically.';
-        note.className = 'text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-center';
+        btn.disabled = false;
+        btn.className = 'w-full py-3 rounded-xl bg-orange-600 text-white font-bold text-sm hover:bg-orange-700 transition-all shadow-sm';
       } else {
-        note.textContent = '🔒 Camera & microphone must be active before the exam can open. Recording starts automatically.';
-        note.className = 'text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center';
+        btn.disabled = true;
+        btn.className = 'w-full py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition-all';
       }
     }
 
@@ -456,12 +600,12 @@
         });
         aiReady = true;
         chk.textContent = '✓';
-        chk.className = 'w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold';
+        chk.className = 'w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold';
         lbl.textContent = 'AI Face & Lip Monitor ready';
       } catch {
         aiReady = false;
         chk.textContent = '!';
-        chk.className = 'w-4 h-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold';
+        chk.className = 'w-5 h-5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold';
         lbl.textContent = 'AI offline (Screen + Voice still active)';
       }
     }
@@ -476,10 +620,8 @@
 
         mediaStream.getTracks().forEach(track => {
           track.onended = () => {
-            updateStartGateUI();
-            if (examActive) {
-              pauseExamForMedia('Camera or microphone stopped. Reconnecting automatically...');
-            }
+            updateCheckContinueBtn();
+            if (examActive) pauseExamForMedia('Camera or microphone stopped. Reconnecting automatically...');
           };
         });
 
@@ -491,12 +633,12 @@
         document.getElementById('setup-video-placeholder').classList.add('hidden');
         document.getElementById('setup-live-badge').classList.remove('hidden');
         document.getElementById('chk-cam').textContent = '✓';
-        document.getElementById('chk-cam').className = 'w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold';
+        document.getElementById('chk-cam').className = 'w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold';
         document.getElementById('chk-mic').textContent = '✓';
-        document.getElementById('chk-mic').className = 'w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold';
+        document.getElementById('chk-mic').className = 'w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold';
         document.getElementById('setup-mic-label').textContent = 'Active';
         document.getElementById('btn-enable-media').textContent = '✓ Camera & Mic Ready';
-        document.getElementById('btn-enable-media').className = 'w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-sm';
+        document.getElementById('btn-enable-media').className = 'w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-sm';
 
         if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
         else if (audioContext.state === 'suspended') await audioContext.resume();
@@ -507,14 +649,39 @@
         src.connect(analyser);
         if (!audioVizRunning) startAudioVisualizer();
 
-        updateStartGateUI();
-        showToast('Webcam & mic ready!', '🎥');
+        updateCheckContinueBtn();
+        showToast('Webcam & mic verified!', '🎥');
         loadFaceMonitorAI();
       } catch {
         document.getElementById('setup-cam-status').textContent = 'Permission denied or unavailable';
-        updateStartGateUI();
-        showToast('Camera & Mic are required to open the exam.', '⚠️');
+        updateCheckContinueBtn();
+        showToast('Camera & Mic are required to continue.', '⚠️');
       }
+    }
+
+    // PAGE 3: Rules & Regulations — timer starts IMMEDIATELY here!
+    function goToRules() {
+      if (!hasLiveMedia()) return showToast('Enable Camera & Microphone first.', '🔒');
+      if (!timerStarted) {
+        timerStarted = true;
+        startTimer();
+      }
+      showScreen('rules');
+    }
+
+    function toggleAgreeRules() {
+      const agreed = document.getElementById('chk-agree-rules').checked;
+      const btn = document.getElementById('btn-to-ready');
+      btn.disabled = !agreed;
+      btn.className = agreed
+        ? 'w-full sm:w-auto px-6 py-3 rounded-xl bg-orange-600 text-white font-bold text-sm hover:bg-orange-700 transition-all shadow-sm'
+        : 'w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition-all';
+    }
+
+    // PAGE 4: Start Test Gate (timer keeps running without reset)
+    function goToReady() {
+      if (!document.getElementById('chk-agree-rules').checked) return;
+      showScreen('ready');
     }
 
     function pauseExamForMedia(reason) {
@@ -615,7 +782,7 @@
       if (!recordedBlobUrl) return;
       const a = document.createElement('a');
       a.href = recordedBlobUrl;
-      a.download = `NCK_Sim_${examConfig ? examConfig.subjectKey : 'paper2'}_${Date.now()}.webm`;
+      a.download = `DigiProctor_NCK_P2_${Date.now()}.webm`;
       a.click();
     }
 
@@ -627,7 +794,6 @@
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (video && video.readyState >= 2) ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const name = document.getElementById('header-candidate-name').textContent;
       const cid = document.getElementById('header-candidate-id').textContent;
       const ts = new Date().toLocaleString();
       ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -635,7 +801,7 @@
       ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 12px sans-serif';
       ctx.fillText(`⚠ STRIKE ${strikeNum}/${PROCTOR_CONFIG.maxWarnings}: ${type}`, 10, canvas.height - 27);
       ctx.fillStyle = '#e2e8f0'; ctx.font = '11px monospace';
-      ctx.fillText(`${name} (${cid}) | ${examConfig ? examConfig.subjectName : ''} | ${ts}`, 10, canvas.height - 10);
+      ctx.fillText(`${cid} | Paper 2 | ${ts}`, 10, canvas.height - 10);
       try { return canvas.toDataURL('image/jpeg', 0.68); } catch { return ''; }
     }
 
@@ -667,7 +833,6 @@
             body: JSON.stringify(webhookQueue[0])
           });
           webhookQueue.shift();
-          sentCount++;
           webhookRetryAttempt = 0;
         } catch {
           scheduleWebhookRetry();
@@ -724,14 +889,14 @@
 
       sendToWebhook({
         event: 'violation',
-        candidateName: document.getElementById('header-candidate-name').textContent,
+        candidateName: '',
         candidateId: document.getElementById('header-candidate-id').textContent,
-        subject: examConfig ? examConfig.subjectName : '',
+        subject: 'NCK Paper 2 Simulation',
         ...incident
       });
 
       if (strikeNum >= PROCTOR_CONFIG.maxWarnings) {
-        showToast('Maximum warnings reached — submitting exam.', '🚨');
+        showToast('Maximum warnings reached — submitting test.', '🚨');
         setTimeout(() => { if (examActive) finalizeExam('max_warnings'); }, 1200);
       }
     }
@@ -796,9 +961,7 @@
       }, PROCTOR_CONFIG.aiCheckIntervalMs);
     }
 
-    function stopAIMonitorLoop() {
-      if (aiInterval) { clearInterval(aiInterval); aiInterval = null; }
-    }
+    function stopAIMonitorLoop() { if (aiInterval) { clearInterval(aiInterval); aiInterval = null; } }
 
     document.addEventListener('visibilitychange', () => {
       if (examActive && document.hidden) recordViolation('Tab / Screen Switched', 'Switched away from exam tab.');
@@ -822,24 +985,18 @@
     });
 
     function startExam() {
-      const name = document.getElementById('input-name').value.trim();
-      const cid = document.getElementById('input-id').value.trim();
-      if (!name || !cid) return showToast('Enter both your Full Name and Index No. first.', '⚠️');
-      if (!hasLiveMedia()) return showToast('Enable Camera & Microphone first — exam cannot open without monitoring!', '🔒');
+      if (!verifiedCandidate) return showScreen('invite');
+      if (!hasLiveMedia()) return showToast('Camera & Microphone must remain active!', '🔒');
 
-      document.getElementById('header-candidate-name').textContent = name;
-      document.getElementById('header-candidate-id').textContent = cid;
       currentIndex = 0; userAnswers = {}; flaggedIds.clear();
       proctorIncidents = []; lastViolationTimes = {}; voiceLoudSince = null;
       examPausedForMedia = false; examActive = true;
-      secondsLeft = (examConfig.durationMins || 120) * 60;
       updateWarningPill();
       setAIStatusBadge(aiReady ? 'Face OK' : 'Voice+Screen', aiReady ? 'ok' : 'warn');
 
       showScreen('exam');
       renderCurrentQuestion();
       renderNavigator();
-      startTimer();
       startAutoRecording();
       startAIMonitorLoop();
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
@@ -852,7 +1009,10 @@
         if (examPausedForMedia) return;
         secondsLeft--;
         updateTimerDisplay();
-        if (secondsLeft <= 0) finalizeExam('time_up');
+        if (secondsLeft <= 0) {
+          stopTimer();
+          finalizeExam('time_up');
+        }
       }, 1000);
     }
 
@@ -868,7 +1028,6 @@
       const q = activeQuestions[currentIndex];
       const total = activeQuestions.length;
       document.getElementById('q-counter-pill').textContent = `Question ${currentIndex + 1} of ${total}`;
-      document.getElementById('q-section-pill').textContent = q.domain || 'General';
       document.getElementById('q-topic-pill').textContent = `ID: ${q.id || '—'}`;
       document.getElementById('q-marks-pill').textContent = `${q.marks} Mark${q.marks > 1 ? 's' : ''}`;
       document.getElementById('q-text').textContent = q.question;
@@ -881,9 +1040,9 @@
         const L = letters[i];
         const selected = userAnswers[q.id] === L;
         const btn = document.createElement('button');
-        btn.className = `w-full text-left px-4 py-3.5 rounded-xl border text-sm sm:text-base transition-all flex items-start gap-3 ${selected ? 'bg-blue-50 border-blue-500 text-blue-950 font-semibold ring-2 ring-blue-200' : 'bg-white border-slate-200 hover:border-slate-400 hover:bg-slate-50'}`;
+        btn.className = `w-full text-left px-4 py-3.5 rounded-xl border text-sm sm:text-base transition-all flex items-start gap-3 ${selected ? 'bg-orange-50 border-orange-500 text-orange-950 font-semibold ring-2 ring-orange-200' : 'bg-white border-slate-200 hover:border-slate-400 hover:bg-slate-50'}`;
         const badge = document.createElement('span');
-        badge.className = `shrink-0 w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`;
+        badge.className = `shrink-0 w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center ${selected ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700'}`;
         badge.textContent = L;
         const txt = document.createElement('span');
         txt.className = 'pt-0.5';
@@ -895,7 +1054,7 @@
       });
 
       document.getElementById('btn-prev').disabled = currentIndex === 0;
-      document.getElementById('btn-next').textContent = currentIndex === total - 1 ? 'Review Submit →' : 'Save & Next →';
+      document.getElementById('btn-next').textContent = currentIndex === total - 1 ? 'Submit Test' : 'Next';
       document.getElementById('btn-flag-label').textContent = flaggedIds.has(q.id) ? 'Flagged' : 'Flag';
     }
 
@@ -911,7 +1070,7 @@
         const isAns = Boolean(userAnswers[q.id]);
         btn.textContent = idx + 1;
         btn.className = `h-8 rounded-lg text-xs font-bold transition-all ${
-          isCurrent ? 'bg-blue-600 text-white ring-2 ring-blue-200' :
+          isCurrent ? 'bg-orange-600 text-white ring-2 ring-orange-200' :
           isFlagged ? 'bg-amber-400 text-amber-950' :
           isAns ? 'bg-emerald-500 text-white' :
           'bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200'
@@ -938,8 +1097,7 @@
     }
 
     function openSubmitModal() {
-      const answered = Object.keys(userAnswers).length;
-      document.getElementById('modal-ans-count').textContent = answered;
+      document.getElementById('modal-ans-count').textContent = Object.keys(userAnswers).length;
       document.getElementById('modal-total-count').textContent = activeQuestions.length;
       document.getElementById('modal-flagged-note').classList.toggle('hidden', flaggedIds.size === 0);
       document.getElementById('submit-modal').classList.remove('hidden');
@@ -956,22 +1114,20 @@
       hideLoadingOverlay();
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 
-      const name = document.getElementById('header-candidate-name').textContent;
-      const cid = document.getElementById('header-candidate-id').textContent;
+      const cid = verifiedCandidate ? verifiedCandidate.invitationNo : document.getElementById('header-candidate-id').textContent;
       const answeredCount = Object.keys(userAnswers).length;
 
-      document.getElementById('sub-name').textContent = name;
       document.getElementById('sub-id').textContent = cid;
-      document.getElementById('sub-subject').textContent = examConfig ? examConfig.subjectName : '';
+      document.getElementById('sub-subject').textContent = verifiedCandidate ? (verifiedCandidate.paper || 'Paper 2') : 'Paper 2';
       document.getElementById('sub-answered').textContent = `${answeredCount} / ${activeQuestions.length}`;
       document.getElementById('sub-time').textContent = new Date().toLocaleTimeString();
 
       sendToWebhook({
         event: 'exam_submitted',
         reason,
-        candidateName: name,
+        candidateName: '',
         candidateId: cid,
-        subject: examConfig ? examConfig.subjectName : '',
+        subject: 'NCK Paper 2 Simulation',
         questionIds: activeQuestions.map(q => q.id),
         answers: userAnswers,
         totalWarnings: proctorIncidents.length,
@@ -981,7 +1137,6 @@
       showScreen('submitted');
     }
 
-    // Boot: fetch the single live scheduled exam from Google Sheet
     fetchLiveExam();
   </script>
 </body>
