@@ -1,18 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" href="data:,">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <title>DigiProctor — Live Exam Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='800' fill='%23ffffff'%3EDP%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Critical fallback styles so layout stays intact even if CDN is slow -->
   <style>
+    .hidden { display: none !important; }
     .mirror-video { transform: scaleX(-1); }
     @keyframes pulse-dot {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(1.15); }
     }
     .rec-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+    @keyframes fallback-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinner-ring { animation: fallback-spin 0.9s linear infinite; }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -67,16 +75,17 @@
   <div id="loading-overlay" class="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 text-center">
       <div class="relative w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-        <div class="w-16 h-16 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin"></div>
+        <div id="loading-spinner" class="w-16 h-16 rounded-full border-4 border-slate-200 border-t-blue-600 spinner-ring"></div>
         <span id="loading-icon" class="absolute text-xl">📡</span>
       </div>
       <h3 id="loading-title" class="text-lg font-extrabold text-slate-900">Loading Live Exam...</h3>
       <p id="loading-msg" class="text-sm text-slate-600 mt-2">Connecting securely to retrieve today's scheduled paper.</p>
+      <div id="loading-detail" class="hidden mt-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-800 text-left font-mono break-words"></div>
       <div id="loading-retry-box" class="hidden mt-4 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
         Trying to reconnect in <span id="loading-countdown" class="font-mono font-extrabold text-blue-700 text-sm">15s</span>
         <div id="loading-attempt-label" class="text-[10px] text-slate-400 mt-0.5">Attempt 1 • Schedule: 15s → 30s → 1m → 5m</div>
       </div>
-      <button id="loading-retry-btn" onclick="retryActiveConnection()" class="hidden mt-5 w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-sm">Reconnect Now</button>
+      <button id="loading-retry-btn" type="button" onclick="retryActiveConnection()" class="hidden mt-5 w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-sm">Reconnect Now</button>
     </div>
   </div>
 
@@ -113,18 +122,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="input-name" class="block text-xs font-bold text-slate-700 mb-1.5">Candidate Full Name</label>
-              <input type="text" id="input-name" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+              <input type="text" id="input-name" autocomplete="name" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
             </div>
             <div>
               <label for="input-id" class="block text-xs font-bold text-slate-700 mb-1.5">Invitation / Index No.</label>
               <div class="flex gap-2">
-                <input type="text" id="input-id" placeholder="e.g. NCK-2026-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <input type="text" id="input-id" autocomplete="off" placeholder="e.g. NCK-2026-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
                 <button type="button" onclick="verifyCandidateId()" id="btn-verify-id" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 shrink-0">Verify</button>
               </div>
             </div>
           </div>
           <p id="verify-status-msg" class="hidden text-xs font-semibold rounded-lg px-3 py-2"></p>
-          <button onclick="startExam()" id="btn-start-exam" class="w-full py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all shadow-md flex items-center justify-center gap-2">
+          <button type="button" onclick="startExam()" id="btn-start-exam" class="w-full py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all shadow-md flex items-center justify-center gap-2">
             <span>Start Proctored Exam</span>
           </button>
           <p id="start-gate-note" class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
@@ -155,7 +164,7 @@
             <div id="setup-audio-bar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
           </div>
         </div>
-        <button onclick="enableProctorMedia()" id="btn-enable-media" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm">
+        <button type="button" onclick="enableProctorMedia()" id="btn-enable-media" class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm">
           Enable Camera &amp; Mic
         </button>
         <ul class="mt-4 space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
@@ -188,13 +197,13 @@
 
         <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 disabled:opacity-40">← Previous</button>
-            <button onclick="toggleFlag()" id="btn-flag" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold hover:bg-amber-100"><span>🚩</span> <span id="btn-flag-label">Flag</span></button>
-            <button onclick="clearSelection()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs sm:text-sm font-semibold hover:bg-red-50 hover:text-red-700">✕ Clear</button>
+            <button type="button" onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 disabled:opacity-40">← Previous</button>
+            <button type="button" onclick="toggleFlag()" id="btn-flag" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold hover:bg-amber-100"><span>🚩</span> <span id="btn-flag-label">Flag</span></button>
+            <button type="button" onclick="clearSelection()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs sm:text-sm font-semibold hover:bg-red-50 hover:text-red-700">✕ Clear</button>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold hover:bg-blue-700 shadow-sm">Save &amp; Next →</button>
-            <button onclick="openSubmitModal()" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 shadow-sm">Submit Exam</button>
+            <button type="button" onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold hover:bg-blue-700 shadow-sm">Save &amp; Next →</button>
+            <button type="button" onclick="openSubmitModal()" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 shadow-sm">Submit Exam</button>
           </div>
         </div>
       </section>
@@ -251,7 +260,7 @@
         <div class="flex justify-between"><span class="text-slate-500">Submitted At:</span><strong id="sub-time" class="font-mono">—</strong></div>
         <div class="flex justify-between"><span class="text-slate-500">Sync Status:</span><strong id="sub-sync" class="text-emerald-700">Sending...</strong></div>
       </div>
-      <button onclick="downloadRecording()" id="sub-download-rec" class="hidden mt-5 w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">⬇ Save Backup Video (.webm)</button>
+      <button type="button" onclick="downloadRecording()" id="sub-download-rec" class="hidden mt-5 w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">⬇ Save Backup Video (.webm)</button>
       <p class="text-[11px] text-slate-400 mt-5">You may safely close this tab once sync says Delivered.</p>
     </div>
   </main>
@@ -263,15 +272,20 @@
       <p class="text-sm text-slate-600 mt-2">You have answered <strong id="modal-ans-count">0</strong> out of <strong id="modal-total-count">0</strong> questions.</p>
       <div id="modal-flagged-note" class="hidden mt-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">You still have flagged questions to review.</div>
       <div class="mt-6 flex justify-end gap-2.5">
-        <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">Return</button>
-        <button onclick="finalizeExam('submitted')" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 shadow-sm">Yes, Submit Test</button>
+        <button type="button" onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">Return</button>
+        <button type="button" onclick="finalizeExam('submitted')" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 shadow-sm">Yes, Submit Test</button>
       </div>
     </div>
   </div>
 
   <script>
-      const PROCTOR_CONFIG = {
-      webhookUrl: 'https://script.google.com/macros/s/AKfycbxTBPEhxWs43TYoLUurQS2lFx0bV6H_MEQGarJI56gmmpM7fwi2-rIgRLM9aCiZS4yU/exec',
+    // =========================================================================
+    // CONFIG — Replace webhookUrl if you redeploy your Google Apps Script Web App
+    // Deployment settings MUST be: Execute as "Me" | Who has access "Anyone"
+    // =========================================================================
+    const PROCTOR_CONFIG = {
+      webhookUrl: 'https://script.google.com/macros/s/AKfycbxq5Y67Jao_-ABQ5HDnBxrLFHD_xjJnUraZG9AkzGGlI0TRGPJcmlcJoH8l_JVdil3S/exec',
+      fetchTimeoutMs: 15000,
       maxWarnings: 5,
       voiceThresholdPct: 48,
       voiceHoldMs: 2000,
@@ -282,15 +296,11 @@
       headPitchThreshold: 0.26,
       lipOpenThreshold: 0.055,
       lipMoveCountThreshold: 3,
-            reconnectDelaysSec: new Array(15, 30, 60, 300),
+      reconnectDelaysSec: [15, 30, 60, 300],
       draftSaveIntervalMs: 45000
     };
 
-
-      draftSaveIntervalMs: 45000
-    };
-
-
+    const QUESTION_DIAGRAMS = {"CA_COLOUR_WHEEL": "<svg viewBox=\"0 0 360 220\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Colour Wheel (Primary &amp; Secondary)</text>\n  <circle cx=\"115\" cy=\"118\" r=\"76\" fill=\"none\" stroke=\"#d1d5db\" stroke-width=\"1\"/>\n  <path d=\"M115,118 L115,42 A76,76 0 0,1 181,80 Z\" fill=\"#ef4444\"/><text x=\"140\" y=\"75\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Red</text>\n  <path d=\"M115,118 L181,80 A76,76 0 0,1 181,156 Z\" fill=\"#f97316\"/><text x=\"150\" y=\"122\" font-size=\"9\" font-weight=\"700\" fill=\"#fff\">Orange</text>\n  <path d=\"M115,118 L181,156 A76,76 0 0,1 115,194 Z\" fill=\"#facc15\"/><text x=\"132\" y=\"167\" font-size=\"10\" font-weight=\"700\" fill=\"#1f2937\">Yellow</text>\n  <path d=\"M115,118 L115,194 A76,76 0 0,1 49,156 Z\" fill=\"#22c55e\"/><text x=\"69\" y=\"167\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Green</text>\n  <path d=\"M115,118 L49,156 A76,76 0 0,1 49,80 Z\" fill=\"#3b82f6\"/><text x=\"58\" y=\"122\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Blue</text>\n  <path d=\"M115,118 L49,80 A76,76 0 0,1 115,42 Z\" fill=\"#9333ea\"/><text x=\"68\" y=\"75\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Violet</text>\n  <circle cx=\"115\" cy=\"118\" r=\"22\" fill=\"#fff\" stroke=\"#9ca3af\"/>\n  <rect x=\"215\" y=\"60\" width=\"128\" height=\"114\" rx=\"8\" fill=\"#f9fafb\" stroke=\"#e5e7eb\"/>\n  <text x=\"225\" y=\"80\" font-size=\"10.5\" font-weight=\"700\" fill=\"#111827\">Key Groups</text>\n  <text x=\"225\" y=\"98\" font-size=\"10\" fill=\"#374151\">Primary: R, Y, B</text>\n  <text x=\"225\" y=\"114\" font-size=\"10\" fill=\"#374151\">Secondary: O, G, V</text>\n  <text x=\"225\" y=\"136\" font-size=\"10\" fill=\"#c2410c\">Warm: R, O, Y</text>\n  <text x=\"225\" y=\"152\" font-size=\"10\" fill=\"#1d4ed8\">Cool: B, G, V</text>\n</svg>", "CA_RHYTHM_NOTES": "<svg viewBox=\"0 0 380 185\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Note Values &amp; French Rhythm Names</text>\n  <!-- Semibreve -->\n  <ellipse cx=\"52\" cy=\"82\" rx=\"14\" ry=\"9\" fill=\"none\" stroke=\"#111827\" stroke-width=\"3\"/>\n  <text x=\"52\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">Semibreve</text>\n  <text x=\"52\" y=\"134\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4b5563\">4 beats</text>\n  <text x=\"52\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#ea580c\">taa-aa-aa-aa</text>\n  <!-- Minim -->\n  <ellipse cx=\"142\" cy=\"86\" rx=\"12\" ry=\"8\" fill=\"none\" stroke=\"#111827\" stroke-width=\"3\" transform=\"rotate(-15 142 86)\"/>\n  <line x1=\"153\" y1=\"84\" x2=\"153\" y2=\"42\" stroke=\"#111827\" stroke-width=\"3\"/>\n  <text x=\"145\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">Minim</text>\n  <text x=\"145\" y=\"134\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4b5563\">2 beats</text>\n  <text x=\"145\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#ea580c\">taa-aa</text>\n  <!-- Crotchet -->\n  <ellipse cx=\"234\" cy=\"86\" rx=\"12\" ry=\"8\" fill=\"#111827\" transform=\"rotate(-15 234 86)\"/>\n  <line x1=\"245\" y1=\"84\" x2=\"245\" y2=\"42\" stroke=\"#111827\" stroke-width=\"3\"/>\n  <text x=\"237\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">Crotchet</text>\n  <text x=\"237\" y=\"134\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4b5563\">1 beat</text>\n  <text x=\"237\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#ea580c\">taa</text>\n  <!-- Pair of Quavers -->\n  <ellipse cx=\"315\" cy=\"86\" rx=\"10\" ry=\"7\" fill=\"#111827\" transform=\"rotate(-15 315 86)\"/>\n  <line x1=\"324\" y1=\"84\" x2=\"324\" y2=\"44\" stroke=\"#111827\" stroke-width=\"3\"/>\n  <ellipse cx=\"348\" cy=\"86\" rx=\"10\" ry=\"7\" fill=\"#111827\" transform=\"rotate(-15 348 86)\"/>\n  <line x1=\"357\" y1=\"84\" x2=\"357\" y2=\"44\" stroke=\"#111827\" stroke-width=\"3\"/>\n  <line x1=\"324\" y1=\"44\" x2=\"357\" y2=\"44\" stroke=\"#111827\" stroke-width=\"5\"/>\n  <text x=\"333\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">2 Quavers</text>\n  <text x=\"333\" y=\"134\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4b5563\">\u00bd + \u00bd = 1 beat</text>\n  <text x=\"333\" y=\"150\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#ea580c\">ta-te</text>\n</svg>", "CA_TREBLE_STAFF": "<svg viewBox=\"0 0 380 175\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Treble Clef Staff (G Clef)</text>\n  <g stroke=\"#374151\" stroke-width=\"1.5\">\n    <line x1=\"30\" y1=\"50\" x2=\"350\" y2=\"50\"/>\n    <line x1=\"30\" y1=\"70\" x2=\"350\" y2=\"70\"/>\n    <line x1=\"30\" y1=\"90\" x2=\"350\" y2=\"90\"/>\n    <line x1=\"30\" y1=\"110\" x2=\"350\" y2=\"110\"/>\n    <line x1=\"30\" y1=\"130\" x2=\"350\" y2=\"130\"/>\n  </g>\n  <text x=\"45\" y=\"120\" font-size=\"88\" font-family=\"serif\" fill=\"#ea580c\">&#119070;</text>\n  <!-- Lines E G B D F -->\n  <g fill=\"#111827\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">\n    <circle cx=\"115\" cy=\"130\" r=\"6\" fill=\"#1d4ed8\"/><text x=\"115\" y=\"155\">E</text>\n    <circle cx=\"145\" cy=\"110\" r=\"6\" fill=\"#1d4ed8\"/><text x=\"145\" y=\"155\">G</text>\n    <circle cx=\"175\" cy=\"90\" r=\"6\" fill=\"#1d4ed8\"/><text x=\"175\" y=\"155\">B</text>\n    <circle cx=\"205\" cy=\"70\" r=\"6\" fill=\"#1d4ed8\"/><text x=\"205\" y=\"155\">D</text>\n    <circle cx=\"235\" cy=\"50\" r=\"6\" fill=\"#1d4ed8\"/><text x=\"235\" y=\"155\">F</text>\n    <!-- Spaces F A C E -->\n    <circle cx=\"275\" cy=\"120\" r=\"6\" fill=\"#16a34a\"/><text x=\"275\" y=\"155\">F</text>\n    <circle cx=\"295\" cy=\"100\" r=\"6\" fill=\"#16a34a\"/><text x=\"295\" y=\"155\">A</text>\n    <circle cx=\"315\" cy=\"80\" r=\"6\" fill=\"#16a34a\"/><text x=\"315\" y=\"155\">C</text>\n    <circle cx=\"335\" cy=\"60\" r=\"6\" fill=\"#16a34a\"/><text x=\"335\" y=\"155\">E</text>\n  </g>\n  <text x=\"175\" y=\"170\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">Lines: E\u2013G\u2013B\u2013D\u2013F</text>\n  <text x=\"305\" y=\"170\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#16a34a\">Spaces: F\u2013A\u2013C\u2013E</text>\n</svg>", "CA_RECORDER_FINGERING": "<svg viewBox=\"0 0 380 205\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Descant Recorder Fingering (Left Hand Top)</text>\n  <!-- Labels -->\n  <text x=\"32\" y=\"55\" font-size=\"9.5\" fill=\"#4b5563\">Back T</text>\n  <text x=\"32\" y=\"75\" font-size=\"9.5\" fill=\"#4b5563\">Hole 1</text>\n  <text x=\"32\" y=\"95\" font-size=\"9.5\" fill=\"#4b5563\">Hole 2</text>\n  <text x=\"32\" y=\"115\" font-size=\"9.5\" fill=\"#4b5563\">Hole 3</text>\n  <!-- Note B -->\n  <rect x=\"108\" y=\"38\" width=\"28\" height=\"122\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <circle cx=\"122\" cy=\"52\" r=\"6\" fill=\"#111827\"/><circle cx=\"122\" cy=\"72\" r=\"6\" fill=\"#111827\"/>\n  <circle cx=\"122\" cy=\"92\" r=\"6\" fill=\"#fff\" stroke=\"#111827\"/><circle cx=\"122\" cy=\"112\" r=\"6\" fill=\"#fff\" stroke=\"#111827\"/>\n  <text x=\"122\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#111827\">B</text>\n  <!-- Note A -->\n  <rect x=\"172\" y=\"38\" width=\"28\" height=\"122\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <circle cx=\"186\" cy=\"52\" r=\"6\" fill=\"#111827\"/><circle cx=\"186\" cy=\"72\" r=\"6\" fill=\"#111827\"/>\n  <circle cx=\"186\" cy=\"92\" r=\"6\" fill=\"#111827\"/><circle cx=\"186\" cy=\"112\" r=\"6\" fill=\"#fff\" stroke=\"#111827\"/>\n  <text x=\"186\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#111827\">A</text>\n  <!-- Note G -->\n  <rect x=\"236\" y=\"38\" width=\"28\" height=\"122\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <circle cx=\"250\" cy=\"52\" r=\"6\" fill=\"#111827\"/><circle cx=\"250\" cy=\"72\" r=\"6\" fill=\"#111827\"/>\n  <circle cx=\"250\" cy=\"92\" r=\"6\" fill=\"#111827\"/><circle cx=\"250\" cy=\"112\" r=\"6\" fill=\"#111827\"/>\n  <text x=\"250\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#111827\">G</text>\n  <!-- Note C' -->\n  <rect x=\"300\" y=\"38\" width=\"28\" height=\"122\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <circle cx=\"314\" cy=\"52\" r=\"6\" fill=\"#111827\"/><circle cx=\"314\" cy=\"72\" r=\"6\" fill=\"#fff\" stroke=\"#111827\"/>\n  <circle cx=\"314\" cy=\"92\" r=\"6\" fill=\"#111827\"/><circle cx=\"314\" cy=\"112\" r=\"6\" fill=\"#fff\" stroke=\"#111827\"/>\n  <text x=\"314\" y=\"178\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#111827\">C'</text>\n  <text x=\"190\" y=\"196\" text-anchor=\"middle\" font-size=\"9\" fill=\"#6b7280\">Filled circle = Covered hole  |  Open circle = Uncovered hole</text>\n</svg>", "CA_FOOTBALL_PITCH": "<svg viewBox=\"0 0 380 215\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Football Pitch Markings</text>\n  <rect x=\"25\" y=\"34\" width=\"330\" height=\"156\" fill=\"#15803d\" stroke=\"#fff\" stroke-width=\"2.5\"/>\n  <line x1=\"190\" y1=\"34\" x2=\"190\" y2=\"190\" stroke=\"#fff\" stroke-width=\"2\"/>\n  <circle cx=\"190\" cy=\"112\" r=\"24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\n  <circle cx=\"190\" cy=\"112\" r=\"3\" fill=\"#fff\"/>\n  <!-- Left & right penalty & goal boxes -->\n  <rect x=\"25\" y=\"68\" width=\"46\" height=\"88\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\n  <rect x=\"25\" y=\"88\" width=\"18\" height=\"48\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\n  <circle cx=\"57\" cy=\"112\" r=\"2.5\" fill=\"#fff\"/>\n  <rect x=\"309\" y=\"68\" width=\"46\" height=\"88\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\n  <rect x=\"337\" y=\"88\" width=\"18\" height=\"48\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\n  <circle cx=\"323\" cy=\"112\" r=\"2.5\" fill=\"#fff\"/>\n  <!-- Labels -->\n  <text x=\"190\" y=\"206\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">A: Touchline  |  B: Halfway Line  |  C: Penalty Box  |  D: Goal Area</text>\n  <text x=\"120\" y=\"47\" font-size=\"11\" font-weight=\"700\" fill=\"#fef08a\">A</text>\n  <text x=\"194\" y=\"62\" font-size=\"11\" font-weight=\"700\" fill=\"#fef08a\">B</text>\n  <text x=\"49\" y=\"80\" font-size=\"11\" font-weight=\"700\" fill=\"#fef08a\">C</text>\n  <text x=\"29\" y=\"116\" font-size=\"10\" font-weight=\"700\" fill=\"#fef08a\">D</text>\n</svg>", "CA_ROUNDERS_PITCH": "<svg viewBox=\"0 0 360 220\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Rounders Pitch Layout</text>\n  <polygon points=\"180,175 265,120 225,52 135,52 95,120\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <rect x=\"166\" y=\"164\" width=\"28\" height=\"22\" fill=\"#fed7aa\" stroke=\"#ea580c\" stroke-width=\"2\"/>\n  <text x=\"180\" y=\"202\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#9a3412\">Batting Square</text>\n  <rect x=\"169\" y=\"102\" width=\"22\" height=\"20\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"180\" y=\"96\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#1d4ed8\">Bowler</text>\n  <circle cx=\"265\" cy=\"120\" r=\"6\" fill=\"#dc2626\"/><text x=\"282\" y=\"124\" font-size=\"10\" font-weight=\"700\">1st Post</text>\n  <circle cx=\"225\" cy=\"52\" r=\"6\" fill=\"#dc2626\"/><text x=\"236\" y=\"50\" font-size=\"10\" font-weight=\"700\">2nd Post</text>\n  <circle cx=\"135\" cy=\"52\" r=\"6\" fill=\"#dc2626\"/><text x=\"90\" y=\"50\" font-size=\"10\" font-weight=\"700\">3rd Post</text>\n  <circle cx=\"95\" cy=\"120\" r=\"6\" fill=\"#dc2626\"/><text x=\"48\" y=\"124\" font-size=\"10\" font-weight=\"700\">4th Post</text>\n</svg>", "CA_RELAY_ZONE": "<svg viewBox=\"0 0 380 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Athletics Relay Baton Exchange Zone</text>\n  <rect x=\"20\" y=\"48\" width=\"340\" height=\"44\" fill=\"#fed7aa\" stroke=\"#ea580c\" stroke-width=\"2\"/>\n  <rect x=\"130\" y=\"48\" width=\"120\" height=\"44\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"2.5\"/>\n  <text x=\"75\" y=\"74\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#9a3412\">Incoming Runner</text>\n  <text x=\"190\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">20m Takeover</text>\n  <text x=\"190\" y=\"82\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">(Exchange) Zone</text>\n  <text x=\"305\" y=\"74\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#9a3412\">Outgoing Runner</text>\n  <line x1=\"130\" y1=\"100\" x2=\"250\" y2=\"100\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"190\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#374151\">Baton must change hands strictly inside the green zone</text>\n</svg>", "CA_WIND_INSTRUMENT": "<svg viewBox=\"0 0 380 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Kenyan Bamboo Flute (Chivoti)</text>\n  <rect x=\"40\" y=\"60\" width=\"300\" height=\"24\" rx=\"8\" fill=\"#d97706\" stroke=\"#78350f\" stroke-width=\"2\"/>\n  <ellipse cx=\"75\" cy=\"72\" rx=\"8\" ry=\"6\" fill=\"#1f2937\"/>\n  <circle cx=\"170\" cy=\"72\" r=\"5\" fill=\"#1f2937\"/>\n  <circle cx=\"205\" cy=\"72\" r=\"5\" fill=\"#1f2937\"/>\n  <circle cx=\"240\" cy=\"72\" r=\"5\" fill=\"#1f2937\"/>\n  <circle cx=\"275\" cy=\"72\" r=\"5\" fill=\"#1f2937\"/>\n  <line x1=\"75\" y1=\"54\" x2=\"75\" y2=\"38\" stroke=\"#1f2937\"/><text x=\"75\" y=\"34\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">Mouth / Blow Hole</text>\n  <line x1=\"222\" y1=\"90\" x2=\"222\" y2=\"108\" stroke=\"#1f2937\"/><text x=\"222\" y=\"122\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">Finger Holes (Pitch)</text>\n  <text x=\"330\" y=\"100\" text-anchor=\"end\" font-size=\"9.5\" font-weight=\"700\" fill=\"#78350f\">Open End (Air Exit)</text>\n</svg>", "MATH_PLACE_VALUE": "<svg viewBox=\"0 0 380 120\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Place Value Chart (Up to Hundred Thousands)</text>\n  <g font-family=\"sans-serif\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">\n    <rect x=\"14\" y=\"34\" width=\"58\" height=\"30\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"43\" y=\"53\" fill=\"#1e3a8a\">H. Th</text>\n    <rect x=\"72\" y=\"34\" width=\"58\" height=\"30\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"101\" y=\"53\" fill=\"#1e3a8a\">T. Th</text>\n    <rect x=\"130\" y=\"34\" width=\"58\" height=\"30\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"159\" y=\"53\" fill=\"#1e3a8a\">Th</text>\n    <rect x=\"188\" y=\"34\" width=\"58\" height=\"30\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><text x=\"217\" y=\"53\" fill=\"#14532d\">H</text>\n    <rect x=\"246\" y=\"34\" width=\"58\" height=\"30\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><text x=\"275\" y=\"53\" fill=\"#14532d\">T</text>\n    <rect x=\"304\" y=\"34\" width=\"58\" height=\"30\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><text x=\"333\" y=\"53\" fill=\"#14532d\">O</text>\n  </g>\n  <g font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#111827\">\n    <rect x=\"14\" y=\"64\" width=\"58\" height=\"36\" fill=\"#fff\" stroke=\"#9ca3af\"/><text x=\"43\" y=\"88\">4</text>\n    <rect x=\"72\" y=\"64\" width=\"58\" height=\"36\" fill=\"#fff\" stroke=\"#9ca3af\"/><text x=\"101\" y=\"88\">7</text>\n    <rect x=\"130\" y=\"64\" width=\"58\" height=\"36\" fill=\"#fff\" stroke=\"#9ca3af\"/><text x=\"159\" y=\"88\">2</text>\n    <rect x=\"188\" y=\"64\" width=\"58\" height=\"36\" fill=\"#fff\" stroke=\"#9ca3af\"/><text x=\"217\" y=\"88\">9</text>\n    <rect x=\"246\" y=\"64\" width=\"58\" height=\"36\" fill=\"#fff\" stroke=\"#9ca3af\"/><text x=\"275\" y=\"88\">0</text>\n    <rect x=\"304\" y=\"64\" width=\"58\" height=\"36\" fill=\"#fff\" stroke=\"#9ca3af\"/><text x=\"333\" y=\"88\">5</text>\n  </g>\n</svg>", "MATH_FRACTION_BAR": "<svg viewBox=\"0 0 380 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Equal-Whole Fraction Strips</text>\n  <g font-family=\"sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#111827\">\n    <text x=\"16\" y=\"51\">A:</text>\n    <rect x=\"38\" y=\"34\" width=\"150\" height=\"24\" fill=\"#3b82f6\" stroke=\"#1d4ed8\"/>\n    <rect x=\"188\" y=\"34\" width=\"150\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#1d4ed8\"/>\n    <text x=\"16\" y=\"88\">B:</text>\n    <rect x=\"38\" y=\"71\" width=\"75\" height=\"24\" fill=\"#22c55e\" stroke=\"#15803d\"/>\n    <rect x=\"113\" y=\"71\" width=\"75\" height=\"24\" fill=\"#22c55e\" stroke=\"#15803d\"/>\n    <rect x=\"188\" y=\"71\" width=\"75\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#15803d\"/>\n    <rect x=\"263\" y=\"71\" width=\"75\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#15803d\"/>\n    <text x=\"16\" y=\"125\">C:</text>\n    <rect x=\"38\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f97316\" stroke=\"#c2410c\"/>\n    <rect x=\"75.5\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f97316\" stroke=\"#c2410c\"/>\n    <rect x=\"113\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f97316\" stroke=\"#c2410c\"/>\n    <rect x=\"150.5\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#c2410c\"/>\n    <rect x=\"188\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#c2410c\"/>\n    <rect x=\"225.5\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#c2410c\"/>\n    <rect x=\"263\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#c2410c\"/>\n    <rect x=\"300.5\" y=\"108\" width=\"37.5\" height=\"24\" fill=\"#f3f4f6\" stroke=\"#c2410c\"/>\n  </g>\n</svg>", "MATH_RECT_PERIM_AREA": "<svg viewBox=\"0 0 380 175\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Composite L-Shaped Floor Plan</text>\n  <polygon points=\"70,40 250,40 250,90 170,90 170,145 70,145\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2.5\"/>\n  <line x1=\"70\" y1=\"90\" x2=\"170\" y2=\"90\" stroke=\"#9ca3af\" stroke-dasharray=\"4 3\" stroke-width=\"1.5\"/>\n  <g font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#111827\" text-anchor=\"middle\">\n    <text x=\"160\" y=\"34\">18 m</text>\n    <text x=\"272\" y=\"69\">5 m</text>\n    <text x=\"210\" y=\"106\">8 m</text>\n    <text x=\"194\" y=\"122\">6 m</text>\n    <text x=\"120\" y=\"162\">10 m</text>\n    <text x=\"48\" y=\"96\">11 m</text>\n  </g>\n</svg>", "MATH_3D_CUBOID": "<svg viewBox=\"0 0 360 175\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Rectangular Box (Cuboid)</text>\n  <polygon points=\"80,70 220,70 220,140 80,140\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <polygon points=\"80,70 130,40 270,40 220,70\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <polygon points=\"220,70 270,40 270,110 220,140\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <g font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">\n    <text x=\"150\" y=\"158\" text-anchor=\"middle\">Length = 8 cm</text>\n    <text x=\"256\" y=\"138\">Width = 5 cm</text>\n    <text x=\"44\" y=\"110\" text-anchor=\"middle\">Height = 4 cm</text>\n  </g>\n</svg>", "MATH_CLOCK_TIME": "<svg viewBox=\"0 0 240 205\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"120\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Morning Clock Face</text>\n  <circle cx=\"120\" cy=\"112\" r=\"72\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"3\"/>\n  <g font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#111827\" text-anchor=\"middle\">\n    <text x=\"120\" y=\"56\">12</text><text x=\"151\" y=\"64\">1</text><text x=\"172\" y=\"85\">2</text>\n    <text x=\"180\" y=\"116\">3</text><text x=\"172\" y=\"147\">4</text><text x=\"151\" y=\"168\">5</text>\n    <text x=\"120\" y=\"176\">6</text><text x=\"89\" y=\"168\">7</text><text x=\"68\" y=\"147\">8</text>\n    <text x=\"60\" y=\"116\">9</text><text x=\"68\" y=\"85\">10</text><text x=\"89\" y=\"64\">11</text>\n  </g>\n  <!-- 9:40 -> hour hand ~290 deg, minute hand 240 deg (pointing at 8) -->\n  <line x1=\"120\" y1=\"112\" x2=\"82\" y2=\"98\" stroke=\"#1e293b\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\n  <line x1=\"120\" y1=\"112\" x2=\"73\" y2=\"139\" stroke=\"#dc2626\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <circle cx=\"120\" cy=\"112\" r=\"4\" fill=\"#111827\"/>\n</svg>", "MATH_ANGLES": "<svg viewBox=\"0 0 380 145\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Four Angle Types</text>\n  <!-- P: Acute -->\n  <g transform=\"translate(20,95)\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" fill=\"none\">\n    <line x1=\"0\" y1=\"0\" x2=\"55\" y2=\"0\"/><line x1=\"0\" y1=\"0\" x2=\"40\" y2=\"-38\"/>\n    <path d=\"M18,0 A18,18 0 0,0 13,-12\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n    <text x=\"27\" y=\"26\" font-size=\"11\" font-weight=\"700\" fill=\"#111827\" stroke=\"none\" text-anchor=\"middle\">Angle P</text>\n  </g>\n  <!-- Q: Right -->\n  <g transform=\"translate(115,95)\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" fill=\"none\">\n    <line x1=\"0\" y1=\"0\" x2=\"50\" y2=\"0\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-48\"/>\n    <polyline points=\"12,0 12,-12 0,-12\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n    <text x=\"25\" y=\"26\" font-size=\"11\" font-weight=\"700\" fill=\"#111827\" stroke=\"none\" text-anchor=\"middle\">Angle Q</text>\n  </g>\n  <!-- R: Obtuse -->\n  <g transform=\"translate(225,95)\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" fill=\"none\">\n    <line x1=\"0\" y1=\"0\" x2=\"48\" y2=\"0\"/><line x1=\"0\" y1=\"0\" x2=\"-34\" y2=\"-36\"/>\n    <path d=\"M18,0 A18,18 0 0,0 -13,-13\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n    <text x=\"8\" y=\"26\" font-size=\"11\" font-weight=\"700\" fill=\"#111827\" stroke=\"none\" text-anchor=\"middle\">Angle R</text>\n  </g>\n  <!-- S: Straight -->\n  <g transform=\"translate(325,95)\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" fill=\"none\">\n    <line x1=\"-38\" y1=\"0\" x2=\"38\" y2=\"0\"/>\n    <path d=\"M16,0 A16,16 0 0,0 -16,0\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n    <circle cx=\"0\" cy=\"0\" r=\"2.5\" fill=\"#111827\" stroke=\"none\"/>\n    <text x=\"0\" y=\"26\" font-size=\"11\" font-weight=\"700\" fill=\"#111827\" stroke=\"none\" text-anchor=\"middle\">Angle S</text>\n  </g>\n</svg>", "MATH_BAR_GRAPH": "<svg viewBox=\"0 0 380 185\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"18\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Trees Planted by Four Classes</text>\n  <!-- Axes -->\n  <line x1=\"50\" y1=\"32\" x2=\"50\" y2=\"148\" stroke=\"#374151\" stroke-width=\"2\"/>\n  <line x1=\"50\" y1=\"148\" x2=\"355\" y2=\"148\" stroke=\"#374151\" stroke-width=\"2\"/>\n  <!-- Grid & labels (max 50, height 100px => 2px per tree) -->\n  <g font-family=\"sans-serif\" font-size=\"9.5\" fill=\"#4b5563\" text-anchor=\"end\">\n    <text x=\"44\" y=\"151\">0</text><text x=\"44\" y=\"131\">10</text><text x=\"44\" y=\"111\">20</text>\n    <text x=\"44\" y=\"91\">30</text><text x=\"44\" y=\"71\">40</text><text x=\"44\" y=\"51\">50</text>\n  </g>\n  <g stroke=\"#e5e7eb\" stroke-width=\"1\">\n    <line x1=\"50\" y1=\"128\" x2=\"355\" y2=\"128\"/><line x1=\"50\" y1=\"108\" x2=\"355\" y2=\"108\"/>\n    <line x1=\"50\" y1=\"88\" x2=\"355\" y2=\"88\"/><line x1=\"50\" y1=\"68\" x2=\"355\" y2=\"68\"/>\n    <line x1=\"50\" y1=\"48\" x2=\"355\" y2=\"48\"/>\n  </g>\n  <!-- Bars: G4=25, G5=40, G6=35, G7=20 -->\n  <rect x=\"75\" y=\"98\" width=\"42\" height=\"50\" fill=\"#3b82f6\"/>\n  <rect x=\"145\" y=\"68\" width=\"42\" height=\"80\" fill=\"#16a34a\"/>\n  <rect x=\"215\" y=\"78\" width=\"42\" height=\"70\" fill=\"#f97316\"/>\n  <rect x=\"285\" y=\"108\" width=\"42\" height=\"40\" fill=\"#9333ea\"/>\n  <g font-family=\"sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\" text-anchor=\"middle\">\n    <text x=\"96\" y=\"165\">Grade 4</text><text x=\"166\" y=\"165\">Grade 5</text>\n    <text x=\"236\" y=\"165\">Grade 6</text><text x=\"306\" y=\"165\">Grade 7</text>\n  </g>\n</svg>", "MATH_SYMMETRY_NET": "<svg viewBox=\"0 0 380 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Cube Net (Folds Into a Closed Cube)</text>\n  <g fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">\n    <rect x=\"150\" y=\"32\" width=\"32\" height=\"32\"/><text x=\"166\" y=\"53\" fill=\"#92400e\" stroke=\"none\">1</text>\n    <rect x=\"118\" y=\"64\" width=\"32\" height=\"32\"/><text x=\"134\" y=\"85\" fill=\"#92400e\" stroke=\"none\">2</text>\n    <rect x=\"150\" y=\"64\" width=\"32\" height=\"32\"/><text x=\"166\" y=\"85\" fill=\"#92400e\" stroke=\"none\">3</text>\n    <rect x=\"182\" y=\"64\" width=\"32\" height=\"32\"/><text x=\"198\" y=\"85\" fill=\"#92400e\" stroke=\"none\">4</text>\n    <rect x=\"214\" y=\"64\" width=\"32\" height=\"32\"/><text x=\"230\" y=\"85\" fill=\"#92400e\" stroke=\"none\">5</text>\n    <rect x=\"150\" y=\"96\" width=\"32\" height=\"32\"/><text x=\"166\" y=\"117\" fill=\"#92400e\" stroke=\"none\">6</text>\n  </g>\n</svg>", "AGRI_COMPOST_PIT": "<svg viewBox=\"0 0 380 185\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Organic Waste (Compost) Pit Layers</text>\n  <rect x=\"65\" y=\"138\" width=\"210\" height=\"24\" fill=\"#92400e\" stroke=\"#451a03\"/>\n  <rect x=\"65\" y=\"112\" width=\"210\" height=\"26\" fill=\"#ca8a04\" stroke=\"#451a03\"/>\n  <rect x=\"65\" y=\"84\" width=\"210\" height=\"28\" fill=\"#16a34a\" stroke=\"#14532d\"/>\n  <rect x=\"65\" y=\"58\" width=\"210\" height=\"26\" fill=\"#78350f\" stroke=\"#451a03\"/>\n  <rect x=\"65\" y=\"38\" width=\"210\" height=\"20\" fill=\"#a8a29e\" stroke=\"#44403c\"/>\n  <g font-family=\"sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">\n    <text x=\"285\" y=\"52\">Layer E: Topsoil</text>\n    <text x=\"285\" y=\"75\">Layer D: Manure / Ash</text>\n    <text x=\"285\" y=\"102\">Layer C: Kitchen / Green</text>\n    <text x=\"285\" y=\"129\">Layer B: Dry Leaves</text>\n    <text x=\"285\" y=\"154\">Layer A: Maize Stalks</text>\n  </g>\n</svg>", "AGRI_DRIP_IRRIGATION": "<svg viewBox=\"0 0 360 170\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Bottle Drip Irrigation System</text>\n  <rect x=\"25\" y=\"115\" width=\"310\" height=\"36\" fill=\"#92400e\"/>\n  <!-- Inverted bottle -->\n  <rect x=\"100\" y=\"45\" width=\"44\" height=\"58\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"114\" y=\"103\" width=\"16\" height=\"20\" fill=\"#93c5fd\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <circle cx=\"122\" cy=\"130\" r=\"3\" fill=\"#2563eb\"/>\n  <text x=\"122\" y=\"79\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"#1e3a8a\">Water</text>\n  <!-- Seedling -->\n  <line x1=\"168\" y1=\"120\" x2=\"168\" y2=\"75\" stroke=\"#15803d\" stroke-width=\"3\"/>\n  <ellipse cx=\"155\" cy=\"82\" rx=\"13\" ry=\"6\" fill=\"#22c55e\" transform=\"rotate(-25 155 82)\"/>\n  <ellipse cx=\"182\" cy=\"78\" rx=\"13\" ry=\"6\" fill=\"#22c55e\" transform=\"rotate(20 182 78)\"/>\n  <text x=\"240\" y=\"88\" font-size=\"10\" font-weight=\"700\" fill=\"#111827\">Slow drops target roots</text>\n  <text x=\"240\" y=\"104\" font-size=\"9.5\" fill=\"#4b5563\">Minimal evaporation loss</text>\n</svg>", "AGRI_VERTICAL_GARDEN": "<svg viewBox=\"0 0 360 185\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Vertical Sack Garden Cross-Section</text>\n  <rect x=\"120\" y=\"42\" width=\"120\" height=\"122\" rx=\"10\" fill=\"#d6d3d1\" stroke=\"#57534e\" stroke-width=\"2.5\"/>\n  <!-- Soil & gravel core -->\n  <rect x=\"165\" y=\"48\" width=\"30\" height=\"114\" fill=\"#a8a29e\" stroke=\"#44403c\" stroke-dasharray=\"3 2\"/>\n  <text x=\"180\" y=\"105\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"#1f2937\" transform=\"rotate(-90 180 105)\">Gravel Drainage Core</text>\n  <!-- Side plants -->\n  <ellipse cx=\"106\" cy=\"72\" rx=\"14\" ry=\"6\" fill=\"#16a34a\"/>\n  <ellipse cx=\"106\" cy=\"116\" rx=\"14\" ry=\"6\" fill=\"#16a34a\"/>\n  <ellipse cx=\"254\" cy=\"72\" rx=\"14\" ry=\"6\" fill=\"#16a34a\"/>\n  <ellipse cx=\"254\" cy=\"116\" rx=\"14\" ry=\"6\" fill=\"#16a34a\"/>\n  <ellipse cx=\"180\" cy=\"36\" rx=\"20\" ry=\"7\" fill=\"#22c55e\"/>\n  <text x=\"58\" y=\"96\" font-size=\"9.5\" font-weight=\"700\" fill=\"#14532d\" text-anchor=\"middle\">Side planting</text>\n  <text x=\"58\" y=\"108\" font-size=\"9.5\" font-weight=\"700\" fill=\"#14532d\" text-anchor=\"middle\">holes</text>\n  <text x=\"302\" y=\"96\" font-size=\"9.5\" font-weight=\"700\" fill=\"#1e3a8a\" text-anchor=\"middle\">Water poured</text>\n  <text x=\"302\" y=\"108\" font-size=\"9.5\" font-weight=\"700\" fill=\"#1e3a8a\" text-anchor=\"middle\">at top core</text>\n</svg>", "AGRI_BALANCED_MEAL": "<svg viewBox=\"0 0 360 185\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Balanced Diet Plate (Three Food Groups)</text>\n  <circle cx=\"120\" cy=\"108\" r=\"62\" fill=\"#fff\" stroke=\"#374151\" stroke-width=\"3\"/>\n  <!-- Half green protective -->\n  <path d=\"M120,108 L120,46 A62,62 0 0,0 120,170 Z\" fill=\"#bbf7d0\" stroke=\"#15803d\"/>\n  <!-- Quarter carbs -->\n  <path d=\"M120,108 L120,46 A62,62 0 0,1 182,108 Z\" fill=\"#fef08a\" stroke=\"#ca8a04\"/>\n  <!-- Quarter protein -->\n  <path d=\"M120,108 L182,108 A62,62 0 0,1 120,170 Z\" fill=\"#fed7aa\" stroke=\"#ea580c\"/>\n  <g font-family=\"sans-serif\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">\n    <text x=\"86\" y=\"104\" fill=\"#14532d\">Group A</text><text x=\"86\" y=\"117\" fill=\"#14532d\">(Protective)</text>\n    <text x=\"148\" y=\"84\" fill=\"#854d0e\">Group B</text><text x=\"148\" y=\"96\" fill=\"#854d0e\">(Energy)</text>\n    <text x=\"148\" y=\"132\" fill=\"#9a3412\">Group C</text><text x=\"148\" y=\"144\" fill=\"#9a3412\">(Body-Build)</text>\n  </g>\n  <g font-family=\"sans-serif\" font-size=\"9.5\" fill=\"#374151\">\n    <text x=\"206\" y=\"76\" font-weight=\"700\" fill=\"#14532d\">A: Fruits &amp; Vegetables</text>\n    <text x=\"206\" y=\"106\" font-weight=\"700\" fill=\"#854d0e\">B: Ugali, Rice, Potatoes</text>\n    <text x=\"206\" y=\"136\" font-weight=\"700\" fill=\"#9a3412\">C: Beans, Eggs, Fish, Meat</text>\n  </g>\n</svg>", "AGRI_LAUNDRY_CARE": "<svg viewBox=\"0 0 380 125\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Cotton Garment Laundry Care Symbols</text>\n  <!-- Wash tub -->\n  <g transform=\"translate(30,42)\">\n    <polyline points=\"0,6 6,36 44,36 50,6\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n    <path d=\"M2,14 Q14,8 25,14 T48,14\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <text x=\"25\" y=\"29\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1d4ed8\">40\u00b0</text>\n    <text x=\"25\" y=\"56\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">Symbol 1</text>\n  </g>\n  <!-- Do not bleach -->\n  <g transform=\"translate(120,42)\">\n    <polygon points=\"25,4 48,38 2,38\" fill=\"none\" stroke=\"#374151\" stroke-width=\"2.5\"/>\n    <line x1=\"6\" y1=\"8\" x2=\"44\" y2=\"38\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n    <line x1=\"44\" y1=\"8\" x2=\"6\" y2=\"38\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n    <text x=\"25\" y=\"56\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">Symbol 2</text>\n  </g>\n  <!-- Warm Iron -->\n  <g transform=\"translate(210,42)\">\n    <path d=\"M6,34 L48,34 L44,18 Q36,12 16,12 L14,18 L6,34 Z\" fill=\"none\" stroke=\"#374151\" stroke-width=\"2.5\"/>\n    <circle cx=\"23\" cy=\"25\" r=\"2.2\" fill=\"#111827\"/><circle cx=\"31\" cy=\"25\" r=\"2.2\" fill=\"#111827\"/>\n    <text x=\"27\" y=\"56\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">Symbol 3</text>\n  </g>\n  <!-- Dry flat / in shade -->\n  <g transform=\"translate(300,42)\">\n    <rect x=\"6\" y=\"6\" width=\"36\" height=\"32\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.5\"/>\n    <line x1=\"12\" y1=\"22\" x2=\"36\" y2=\"22\" stroke=\"#15803d\" stroke-width=\"2.5\"/>\n    <text x=\"24\" y=\"56\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">Symbol 4</text>\n  </g>\n</svg>", "AGRI_RUNNING_STITCH": "<svg viewBox=\"0 0 380 130\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Basic Hand Sewing Stitches for Garment Repair</text>\n  <rect x=\"24\" y=\"34\" width=\"332\" height=\"36\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <text x=\"36\" y=\"56\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">Stitch X:</text>\n  <line x1=\"100\" y1=\"52\" x2=\"335\" y2=\"52\" stroke=\"#dc2626\" stroke-width=\"3\" stroke-dasharray=\"18 14\"/>\n  <rect x=\"24\" y=\"80\" width=\"332\" height=\"36\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\"/>\n  <text x=\"36\" y=\"102\" font-size=\"10\" font-weight=\"700\" fill=\"#1e3a8a\">Stitch Y:</text>\n  <line x1=\"100\" y1=\"98\" x2=\"335\" y2=\"98\" stroke=\"#1d4ed8\" stroke-width=\"3\"/>\n  <circle cx=\"130\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"160\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/>\n  <circle cx=\"190\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"220\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/>\n  <circle cx=\"250\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"280\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/>\n  <circle cx=\"310\" cy=\"98\" r=\"2.5\" fill=\"#fff\"/>\n</svg>", "SS_COMPASS_8PT": "<svg viewBox=\"0 0 260 220\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"130\" y=\"20\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">8-Point Compass Rose</text>\n  <circle cx=\"130\" cy=\"118\" r=\"68\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <!-- Cardinal lines -->\n  <line x1=\"130\" y1=\"54\" x2=\"130\" y2=\"182\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <line x1=\"66\" y1=\"118\" x2=\"194\" y2=\"118\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <!-- Ordinal lines -->\n  <line x1=\"85\" y1=\"73\" x2=\"175\" y2=\"163\" stroke=\"#ea580c\" stroke-width=\"1.8\" stroke-dasharray=\"4 2\"/>\n  <line x1=\"175\" y1=\"73\" x2=\"85\" y2=\"163\" stroke=\"#ea580c\" stroke-width=\"1.8\" stroke-dasharray=\"4 2\"/>\n  <polygon points=\"130,48 124,66 136,66\" fill=\"#dc2626\"/>\n  <g font-family=\"sans-serif\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#111827\">\n    <text x=\"130\" y=\"42\" fill=\"#dc2626\">N</text>\n    <text x=\"130\" y=\"200\">S</text>\n    <text x=\"208\" y=\"122\">E</text>\n    <text x=\"52\" y=\"122\">W</text>\n    <text x=\"184\" y=\"68\" font-size=\"10\" fill=\"#c2410c\">NE</text>\n    <text x=\"184\" y=\"176\" font-size=\"10\" fill=\"#c2410c\">SE</text>\n    <text x=\"76\" y=\"176\" font-size=\"10\" fill=\"#c2410c\">SW</text>\n    <text x=\"76\" y=\"68\" font-size=\"10\" fill=\"#c2410c\">NW</text>\n  </g>\n</svg>", "SS_KENYA_NEIGHBOURS": "<svg viewBox=\"0 0 360 210\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"18\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1f2937\">Kenya &amp; Her Neighbours (Schematic)</text>\n  <!-- Neighbour boxes -->\n  <rect x=\"130\" y=\"28\" width=\"110\" height=\"32\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"185\" y=\"48\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Ethiopia (N)</text>\n  <rect x=\"35\" y=\"34\" width=\"90\" height=\"30\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"80\" y=\"53\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\">S. Sudan (NW)</text>\n  <rect x=\"30\" y=\"88\" width=\"85\" height=\"44\" rx=\"6\" fill=\"#e0e7ff\" stroke=\"#4f46e5\"/><text x=\"72\" y=\"114\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\">Uganda (W)</text>\n  <!-- Kenya center -->\n  <polygon points=\"122,64 235,64 248,112 222,162 128,150 116,104\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"2.5\"/>\n  <text x=\"180\" y=\"114\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">KENYA</text>\n  <rect x=\"255\" y=\"68\" width=\"90\" height=\"58\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"300\" y=\"100\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\">Somalia (E)</text>\n  <rect x=\"236\" y=\"132\" width=\"108\" height=\"36\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"290\" y=\"154\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#1e3a8a\">Indian Ocean (SE)</text>\n  <rect x=\"108\" y=\"168\" width=\"128\" height=\"32\" rx=\"6\" fill=\"#f3e8ff\" stroke=\"#9333ea\"/><text x=\"172\" y=\"188\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Tanzania (S / SW)</text>\n</svg>", "SS_MAP_ELEMENTS": "<svg viewBox=\"0 0 380 185\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <rect x=\"12\" y=\"10\" width=\"356\" height=\"165\" fill=\"#f8fafc\" stroke=\"#111827\" stroke-width=\"2.5\"/>\n  <text x=\"190\" y=\"29\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#111827\">TITLE: MAP OF BARAKA SCHOOL COMPOUND</text>\n  <rect x=\"26\" y=\"42\" width=\"215\" height=\"100\" fill=\"#dcfce7\" stroke=\"#15803d\"/>\n  <rect x=\"55\" y=\"60\" width=\"60\" height=\"26\" fill=\"#cbd5e1\" stroke=\"#334155\"/><text x=\"85\" y=\"77\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Classrooms</text>\n  <circle cx=\"178\" cy=\"96\" r=\"18\" fill=\"#86efac\" stroke=\"#15803d\"/><text x=\"178\" y=\"100\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\">Field</text>\n  <!-- Compass -->\n  <g transform=\"translate(310,68)\">\n    <line x1=\"0\" y1=\"-16\" x2=\"0\" y2=\"16\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <text x=\"0\" y=\"-20\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#dc2626\">N</text>\n  </g>\n  <!-- Key -->\n  <rect x=\"256\" y=\"96\" width=\"98\" height=\"46\" fill=\"#fff\" stroke=\"#64748b\"/>\n  <text x=\"305\" y=\"110\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\">KEY / LEGEND</text>\n  <rect x=\"266\" y=\"118\" width=\"12\" height=\"8\" fill=\"#cbd5e1\"/><text x=\"284\" y=\"125\" font-size=\"8\">Buildings</text>\n  <circle cx=\"272\" cy=\"134\" r=\"4\" fill=\"#86efac\"/><text x=\"284\" y=\"137\" font-size=\"8\">Playground</text>\n  <!-- Scale bar -->\n  <line x1=\"26\" y1=\"158\" x2=\"126\" y2=\"158\" stroke=\"#111827\" stroke-width=\"3\"/>\n  <text x=\"76\" y=\"170\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\">Scale: 0 \u2014\u2014\u2014 50 m</text>\n  <text x=\"305\" y=\"164\" text-anchor=\"middle\" font-size=\"8.5\" font-weight=\"700\" fill=\"#334155\">Outer Line = FRAME</text>\n</svg>", "SS_PHYSICAL_FEATURES": "<svg viewBox=\"0 0 380 155\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"18\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Cross-Section: Rift Valley &amp; Highlands</text>\n  <polygon points=\"15,135 15,75 85,75 115,112 165,112 195,112 225,75 290,75 320,42 350,75 365,75 365,135\" fill=\"#d97706\" fill-opacity=\"0.25\" stroke=\"#92400e\" stroke-width=\"2\"/>\n  <rect x=\"132\" y=\"106\" width=\"46\" height=\"8\" fill=\"#3b82f6\"/>\n  <g font-family=\"sans-serif\" font-size=\"9\" font-weight=\"700\" fill=\"#111827\" text-anchor=\"middle\">\n    <text x=\"50\" y=\"68\">Highland</text>\n    <text x=\"155\" y=\"98\" fill=\"#1e3a8a\">Valley Floor Lake</text>\n    <text x=\"108\" y=\"92\" font-size=\"8\">Escarpment</text>\n    <text x=\"320\" y=\"36\">Mountain Peak</text>\n  </g>\n</svg>", "SS_THREE_ARMS": "<svg viewBox=\"0 0 380 150\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"190\" y=\"19\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Three Arms of Kenya's National Government</text>\n  <rect x=\"125\" y=\"29\" width=\"130\" height=\"24\" rx=\"5\" fill=\"#1e293b\"/><text x=\"190\" y=\"45\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">CONSTITUTION OF KENYA</text>\n  <line x1=\"190\" y1=\"53\" x2=\"190\" y2=\"68\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"65\" y1=\"68\" x2=\"315\" y2=\"68\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"65\" y1=\"68\" x2=\"65\" y2=\"82\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"190\" y1=\"68\" x2=\"190\" y2=\"82\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"315\" y1=\"68\" x2=\"315\" y2=\"82\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <rect x=\"15\" y=\"82\" width=\"100\" height=\"52\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"65\" y=\"103\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1e3a8a\">EXECUTIVE</text><text x=\"65\" y=\"120\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#334155\">Implements Laws</text>\n  <rect x=\"140\" y=\"82\" width=\"100\" height=\"52\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><text x=\"190\" y=\"103\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#14532d\">LEGISLATURE</text><text x=\"190\" y=\"120\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#334155\">Makes Laws</text>\n  <rect x=\"265\" y=\"82\" width=\"100\" height=\"52\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"315\" y=\"103\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#92400e\">JUDICIARY</text><text x=\"315\" y=\"120\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#334155\">Interprets Laws</text>\n</svg>", "SS_POPULATION_GRID": "<svg viewBox=\"0 0 360 140\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"18\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1f2937\">Population Distribution Patterns</text>\n  <!-- Area A Dense -->\n  <rect x=\"30\" y=\"30\" width=\"120\" height=\"80\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <g fill=\"#dc2626\"><circle cx=\"52\" cy=\"48\" r=\"4\"/><circle cx=\"70\" cy=\"52\" r=\"4\"/><circle cx=\"92\" cy=\"46\" r=\"4\"/><circle cx=\"115\" cy=\"54\" r=\"4\"/><circle cx=\"132\" cy=\"48\" r=\"4\"/><circle cx=\"48\" cy=\"70\" r=\"4\"/><circle cx=\"66\" cy=\"75\" r=\"4\"/><circle cx=\"88\" cy=\"70\" r=\"4\"/><circle cx=\"108\" cy=\"76\" r=\"4\"/><circle cx=\"128\" cy=\"70\" r=\"4\"/><circle cx=\"60\" cy=\"94\" r=\"4\"/><circle cx=\"84\" cy=\"92\" r=\"4\"/><circle cx=\"105\" cy=\"95\" r=\"4\"/><circle cx=\"128\" cy=\"94\" r=\"4\"/></g>\n  <text x=\"90\" y=\"126\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#991b1b\">Area A (Dense)</text>\n  <!-- Area B Sparse -->\n  <rect x=\"210\" y=\"30\" width=\"120\" height=\"80\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <g fill=\"#0284c7\"><circle cx=\"240\" cy=\"55\" r=\"4\"/><circle cx=\"305\" cy=\"88\" r=\"4\"/><circle cx=\"268\" cy=\"72\" r=\"4\"/></g>\n  <text x=\"270\" y=\"126\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#075985\">Area B (Sparse)</text>\n</svg>"};
 
     let examConfig = null;
     let activeQuestions = [];
@@ -326,6 +336,82 @@
       return `${sec}s`;
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = PROCTOR_CONFIG.fetchTimeoutMs) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} ${res.statusText || ''}`.trim());
+        }
+        const text = await res.text();
+        const trimmed = text.trim();
+        if (!trimmed) {
+          throw new Error('Server returned an empty response.');
+        }
+        if (trimmed.startsWith('<')) {
+          throw new Error('Server returned HTML instead of JSON. Check that Google Apps Script Web App access is set to "Anyone" and deployed as a new version.');
+        }
+        try {
+          return JSON.parse(trimmed);
+        } catch {
+          throw new Error(`Invalid JSON from server: ${trimmed.slice(0, 120)}`);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s. Check internet or Apps Script URL.`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function draftStorageKey(cid) {
+      const subj = examConfig && examConfig.subjectKey ? examConfig.subjectKey : 'live';
+      return `digiproctor_draft_${subj}_${String(cid || 'anon').toLowerCase()}`;
+    }
+
+    function saveLocalDraft() {
+      if (!verifiedId || !examConfig) return;
+      try {
+        localStorage.setItem(draftStorageKey(verifiedId), JSON.stringify({
+          answers: userAnswers,
+          currentIndex,
+          updatedAt: Date.now()
+        }));
+      } catch {}
+    }
+
+    function loadLocalDraft(cid) {
+      try {
+        const raw = localStorage.getItem(draftStorageKey(cid));
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearLocalDraft(cid) {
+      try {
+        localStorage.removeItem(draftStorageKey(cid));
+      } catch {}
+    }
+
     function showToast(msg, icon = 'ℹ️') {
       const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
@@ -343,10 +429,18 @@
       document.getElementById('top-progress-wrap').classList.toggle('hidden', name !== 'exam');
     }
 
-    function showLoadingOverlay(mode, title, msg, withCountdown = false) {
+    function showLoadingOverlay(mode, title, msg, withCountdown = false, detail = '') {
       overlayMode = mode;
       document.getElementById('loading-title').textContent = title;
       document.getElementById('loading-msg').textContent = msg;
+      const detailEl = document.getElementById('loading-detail');
+      if (detail) {
+        detailEl.textContent = detail;
+        detailEl.classList.remove('hidden');
+      } else {
+        detailEl.textContent = '';
+        detailEl.classList.add('hidden');
+      }
       document.getElementById('loading-retry-box').classList.toggle('hidden', !withCountdown);
       document.getElementById('loading-retry-btn').classList.toggle('hidden', !withCountdown);
       document.getElementById('loading-overlay').classList.remove('hidden');
@@ -409,19 +503,21 @@
       btn.disabled = true;
       btn.textContent = '...';
       try {
-        const res = await fetch(`${PROCTOR_CONFIG.webhookUrl}?action=verify&id=${encodeURIComponent(cid)}&_t=${Date.now()}`);
-        const data = await res.json();
+        const data = await fetchJsonWithTimeout(
+          `${PROCTOR_CONFIG.webhookUrl}?action=verify&id=${encodeURIComponent(cid)}&_t=${Date.now()}`
+        );
         if (!data.ok || !data.valid) {
           verifiedId = '';
           setVerifyMessage(data.message || 'Invitation / Index No. not valid.', 'err');
           return;
         }
-        verifiedId = data.invitationNo;
+        verifiedId = data.invitationNo || cid;
         const winText = data.windowMessage ? ` (${data.windowMessage})` : '';
-        setVerifyMessage(`Verified: ${data.invitationNo} • ${data.paper || 'Paper 2'}${winText}`, 'ok');
+        setVerifyMessage(`Verified: ${verifiedId} • ${data.paper || 'Paper 2'}${winText}`, 'ok');
         await fetchLiveExam(verifiedId, { silentOverlay: true });
-      } catch {
-        setVerifyMessage('Could not verify ID right now. Check connection.', 'err');
+      } catch (err) {
+        console.error('verifyCandidateId failed:', err);
+        setVerifyMessage(`Could not verify ID right now (${err.message}).`, 'err');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Verify';
@@ -434,9 +530,10 @@
       }
       try {
         const idQuery = candidateId ? `&id=${encodeURIComponent(candidateId)}` : '';
-        const res = await fetch(`${PROCTOR_CONFIG.webhookUrl}?action=exam${idQuery}&_t=${Date.now()}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Server error');
+        const data = await fetchJsonWithTimeout(
+          `${PROCTOR_CONFIG.webhookUrl}?action=exam${idQuery}&_t=${Date.now()}`
+        );
+        if (!data.ok) throw new Error(data.error || 'Server returned ok: false');
 
         if (!data.examOpen) {
           showLoadingOverlay('load_exam', 'Exam Currently Closed', data.message || 'Please wait for your teacher to open the exam.', true);
@@ -451,6 +548,13 @@
         activeQuestions = data.questions;
         PROCTOR_CONFIG.maxWarnings = data.maxWarnings || 5;
 
+        const localDraft = candidateId ? loadLocalDraft(candidateId) : null;
+        if (localDraft && localDraft.answers) {
+          userAnswers = { ...localDraft.answers, ...userAnswers };
+          if (typeof localDraft.currentIndex === 'number') {
+            currentIndex = Math.max(0, Math.min(activeQuestions.length - 1, localDraft.currentIndex));
+          }
+        }
         if (data.restoredDraft && data.restoredDraft.answers) {
           userAnswers = { ...data.restoredDraft.answers, ...userAnswers };
           if (typeof data.restoredDraft.currentIndex === 'number') {
@@ -481,7 +585,15 @@
         hideLoadingOverlay();
         showScreen('setup');
       } catch (err) {
-        showLoadingOverlay('load_exam', 'Connection Interrupted', 'Could not reach the exam server. Retrying automatically...', true);
+        console.error('fetchLiveExam failed:', err);
+        document.getElementById('header-subtitle').textContent = 'Connection issue — retrying...';
+        showLoadingOverlay(
+          'load_exam',
+          'Connection Interrupted',
+          'Could not reach the exam server. Retrying automatically...',
+          true,
+          err && err.message ? `Details: ${err.message}` : ''
+        );
       }
     }
 
@@ -647,11 +759,11 @@
       try {
         recordedChunks = [];
         const opts = { videoBitsPerSecond: 120000, audioBitsPerSecond: 24000 };
-        mediaRecorder = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+        mediaRecorder = typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
           ? new MediaRecorder(mediaStream, { ...opts, mimeType: 'video/webm;codecs=vp8,opus' })
           : new MediaRecorder(mediaStream, opts);
       } catch {
-        mediaRecorder = new MediaRecorder(mediaStream);
+        try { mediaRecorder = new MediaRecorder(mediaStream); } catch { return; }
       }
       mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
       mediaRecorder.onstop = () => {
@@ -755,6 +867,7 @@
 
     function saveDraftHeartbeat() {
       if (!examActive || !verifiedId) return;
+      saveLocalDraft();
       fetch(PROCTOR_CONFIG.webhookUrl, {
         method: 'POST',
         mode: 'no-cors',
@@ -918,6 +1031,10 @@
         await fetchLiveExam(verifiedId, { silentOverlay: true });
       }
 
+      if (!examConfig || !activeQuestions.length) {
+        return showToast('Exam paper could not be loaded yet. Please retry.', '⚠️');
+      }
+
       document.getElementById('header-candidate-name').textContent = name;
       document.getElementById('header-candidate-id').textContent = verifiedId;
       flaggedIds.clear();
@@ -964,10 +1081,9 @@
       document.getElementById('countdown-timer').textContent = `${m}:${s}`;
     }
 
-    const QUESTION_DIAGRAMS = {"CA_COLOUR_WHEEL": "<svg viewBox=\"0 0 360 220\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:100%;height:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px\">\n  <text x=\"180\" y=\"22\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1f2937\">Colour Wheel (Primary &amp; Secondary)</text>\n  <circle cx=\"115\" cy=\"118\" r=\"76\" fill=\"none\" stroke=\"#d1d5db\" stroke-width=\"1\"/>\n  <path d=\"M115,118 L115,42 A76,76 0 0,1 181,80 Z\" fill=\"#ef4444\"/><text x=\"140\" y=\"75\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Red</text>\n  <path d=\"M115,118 L181,80 A76,76 0 0,1 181,156 Z\" fill=\"#f97316\"/><text x=\"150\" y=\"122\" font-size=\"9\" font-weight=\"700\" fill=\"#fff\">Orange</text>\n  <path d=\"M115,118 L181,156 A76,76 0 0,1 115,194 Z\" fill=\"#facc15\"/><text x=\"132\" y=\"167\" font-size=\"10\" font-weight=\"700\" fill=\"#1f2937\">Yellow</text>\n  <path d=\"M115,118 L115,194 A76,76 0 0,1 49,156 Z\" fill=\"#22c55e\"/><text x=\"69\" y=\"167\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Green</text>\n  <path d=\"M115,118 L49,156 A76,76 0 0,1 49,80 Z\" fill=\"#3b82f6\"/><text x=\"58\" y=\"122\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Blue</text>\n  <path d=\"M115,118 L49,80 A76,76 0 0,1 115,42 Z\" fill=\"#9333ea\"/><text x=\"68\" y=\"75\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">Violet</text>\n  <circle cx=\"115\" cy=\"118\" r=\"22\" fill=\"#fff\" stroke=\"#9ca3af\"/>\n  <rect x=\"215\" y=\"60\" width=\"128\" height=\"114\" rx=\"8\" fill=\"#f9fafb\" stroke=\"#e5e7eb\"/>\n  <text x=\"225\" y=\"80\" font-size=\"10.5\" font-weight=\"700\" fill=\"#111827\">Key Groups</text>\n  <text x=\"225\" y=\"98\" font-size=\"10\" fill=\"#374151\">Primary: R, Y, B</text>\n  <text x=\"225\" y=\"114\" font-size=\"10\" fill=\"#374151\">Secondary: O, G, V</text>\n  <text x=\"225\" y=\"136\" font-size=\"10\" fill=\"#c2410c\">Warm: R, O, Y</text>\n  <text x=\"225\" y=\"152\" font-size=\"10\" fill=\"#1d4ed8\">Cool: B, G, V</text>\n</svg>"};
-
     function renderCurrentQuestion() {
       const q = activeQuestions[currentIndex];
+      if (!q) return;
       const total = activeQuestions.length;
       document.getElementById('q-counter-pill').textContent = `Question ${currentIndex + 1} of ${total}`;
       document.getElementById('q-section-pill').textContent = q.section || 'Section';
@@ -977,7 +1093,7 @@
       const diagBox = document.getElementById('q-diagram');
       if (diagBox) {
         const dKey = (q.diagramKey || '').trim();
-        if (dKey && typeof QUESTION_DIAGRAMS !== 'undefined' && QUESTION_DIAGRAMS[dKey]) {
+        if (dKey && QUESTION_DIAGRAMS[dKey]) {
           diagBox.innerHTML = QUESTION_DIAGRAMS[dKey];
           diagBox.classList.remove('hidden');
         } else {
@@ -987,15 +1103,16 @@
       }
       document.getElementById('top-progress-bar').style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
 
-      const letters = ['A', 'B', 'C', 'D'];
+      const letters = ['A', 'B', 'C', 'D', 'E'];
       const optBox = document.getElementById('q-options');
       optBox.innerHTML = '';
-      q.options.forEach((opt, i) => {
-        const L = letters[i];
+      (q.options || []).forEach((opt, i) => {
+        const L = letters[i] || String.fromCharCode(65 + i);
         const selected = userAnswers[q.id] === L;
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = `w-full text-left px-4 py-3.5 rounded-xl border text-sm sm:text-base transition-all flex items-start gap-3 ${selected ? 'bg-blue-50 border-blue-500 text-blue-950 font-semibold ring-2 ring-blue-200' : 'bg-white border-slate-200 hover:border-slate-400 hover:bg-slate-50'}`;
-        btn.innerHTML = `<span class="shrink-0 w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${L}</span><span class="pt-0.5">${opt}</span>`;
+        btn.innerHTML = `<span class="shrink-0 w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${L}</span><span class="pt-0.5">${escapeHtml(opt)}</span>`;
         btn.onclick = () => { userAnswers[q.id] = L; renderCurrentQuestion(); renderNavigator(); saveDraftHeartbeat(); };
         optBox.appendChild(btn);
       });
@@ -1012,6 +1129,7 @@
       activeQuestions.forEach((q, idx) => {
         if (userAnswers[q.id]) done++;
         const btn = document.createElement('button');
+        btn.type = 'button';
         const isCurrent = idx === currentIndex;
         const isFlagged = flaggedIds.has(q.id);
         const isAns = Boolean(userAnswers[q.id]);
@@ -1072,6 +1190,8 @@
       document.getElementById('sub-subject').textContent = examConfig ? examConfig.subjectName : '';
       document.getElementById('sub-answered').textContent = `${answeredCount} / ${activeQuestions.length}`;
       document.getElementById('sub-time').textContent = new Date().toLocaleTimeString();
+
+      clearLocalDraft(cid);
 
       sendToWebhook({
         event: 'exam_submitted',
